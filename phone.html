@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>WRP — Téléphone</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="phone-page">
+
+    <div style="text-align:center">
+      <div class="topbar-logo" style="font-size:28px">WRP</div>
+      <div style="font-size:13px;color:#666;margin-top:4px">Caméra de match</div>
+    </div>
+
+    <!-- Carte de connexion -->
+    <div class="phone-card" id="card-connect">
+      <div class="phone-title">Rejoindre un match</div>
+
+      <div class="input-group">
+        <label class="input-label">Code OTP (6 chiffres)</label>
+        <input class="input-field" id="otp-input" type="number"
+               placeholder="123456" maxlength="6" inputmode="numeric">
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Angle caméra</label>
+        <select class="select-field" id="role-select">
+          <option value="front">Face (devant le tapis)</option>
+          <option value="left">Côté Gauche</option>
+          <option value="right">Côté Droit</option>
+          <option value="back">Arrière</option>
+        </select>
+      </div>
+
+      <button class="btn btn-start" onclick="joinSession()" style="margin-top:8px">
+        📡 Rejoindre le match
+      </button>
+
+      <div class="status-bar" id="connect-status" style="margin-top:12px">
+        Entrez le code OTP affiché sur le dashboard
+      </div>
+    </div>
+
+    <!-- Carte caméra (affichée après connexion) -->
+    <div class="phone-card" id="card-camera" style="display:none">
+      <div class="phone-title" id="cam-title">Caméra connectée</div>
+      <video id="phone-preview" autoplay playsinline muted></video>
+      <div class="status-bar active" id="cam-status" style="margin-top:12px">
+        ● En attente du démarrage du match…
+      </div>
+      <div id="tts-announce" style="
+        margin-top:12px; padding:14px; border-radius:10px;
+        background:rgba(124,110,245,0.1); color:#7c6ef5;
+        font-size:16px; font-weight:700; text-align:center;
+        min-height:52px; display:none;
+      "></div>
+    </div>
+
+  </div>
+
+  <!-- ══ SCRIPT ══ -->
+  <script type="module">
+    import { rtdb, db, storage } from "./firebase-config.js";
+    import {
+      ref, set, get, onValue, off, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { startTTSListener } from "./tts.js";
+    import {
+      ref as storageRef, uploadBytes
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+    let sessionId     = null;
+    let deviceId      = "phone_" + Math.random().toString(36).slice(2,9);
+    let mediaStream   = null;
+    let mediaRecorder = null;
+    let chunks        = [];
+    let clockOffset   = 0;
+
+    // ── Rejoindre via OTP ──
+    window.joinSession = async () => {
+      const otp      = document.getElementById("otp-input").value.trim();
+      const role     = document.getElementById("role-select").value;
+      const statusEl = document.getElementById("connect-status");
+
+      if (otp.length !== 6) {
+        statusEl.className = "status-bar error";
+        statusEl.textContent = "⚠ Le code doit faire 6 chiffres";
+        return;
+      }
+
+      statusEl.className = "status-bar";
+      statusEl.textContent = "Recherche de la session…";
+
+      // Cherche la session dans RTDB
+      const snap = await get(ref(rtdb, "sessions"));
+      if (!snap.exists()) {
+        statusEl.className = "status-bar error";
+        statusEl.textContent = "⚠ Aucune session active trouvée";
+        return;
+      }
+
+      let found = null;
+      snap.forEach(child => {
+        if (child.val().otpCode === otp && child.val().status === "waiting") {
+          found = child.key;
+        }
+      });
+
+      if (!found) {
+        statusEl.className = "status-bar error";
+        statusEl.textContent = "⚠ Code OTP invalide ou expiré";
+        return;
+      }
+
+      sessionId = found;
+
+      // Synchronisation horloge (NTP-like via Firebase)
+      const t1 = Date.now();
+      const offsetSnap = await get(ref(rtdb, ".info/serverTimeOffset"));
+      const t4 = Date.now();
+      clockOffset = offsetSnap.val() + (t4 - t1) / 2;
+
+      // Enregistrement du téléphone dans la session
+      await set(ref(rtdb, `sessions/${sessionId}/phones/${deviceId}`), {
+        cameraRole: role,
+        connected:  true,
+        userAgent:  navigator.userAgent,
+        joinedAt:   serverTimestamp()
+      });
+
+      // Démarrage caméra
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: "environment" },
+          audio: false
+        });
+        document.getElementById("phone-preview").srcObject = mediaStream;
+      } catch (e) {
+        statusEl.className = "status-bar error";
+        statusEl.textContent = "⚠ Impossible d'accéder à la caméra";
+        return;
+      }
+
+      // Affichage de la carte caméra
+      document.getElementById("card-connect").style.display = "none";
+      document.getElementById("card-camera").style.display  = "block";
+      const roleLabels = { front:"Face", left:"Côté G", right:"Côté D", back:"Arrière" };
+      document.getElementById("cam-title").textContent = `📷 ${roleLabels[role]} — Connecté`;
+
+      // Écoute le démarrage du match
+      listenForMatchStart();
+
+      // Écoute les annonces TTS
+      startTTSListener(sessionId);
+      // Affiche visuellement l'annonce sur le téléphone
+      listenForTTSVisual();
+    };
+
+    // ── Attend le signal de démarrage ──
+    function listenForMatchStart() {
+      const triggerRef = ref(rtdb, `sessions/${sessionId}/startTrigger`);
+      onValue(triggerRef, (snap) => {
+        if (!snap.exists()) return;
+        const { triggeredAt } = snap.val();
+        off(triggerRef, "value");
+
+        const delay = Math.max(0, triggeredAt - (Date.now() + clockOffset));
+        setTimeout(() => {
+          startRecording();
+          document.getElementById("cam-status").textContent = "🔴 ENREGISTREMENT EN COURS";
+          document.getElementById("cam-status").className = "status-bar error";
+        }, delay);
+      });
+
+      // Écoute aussi l'arrêt
+      onValue(ref(rtdb, `sessions/${sessionId}/status`), (snap) => {
+        if (snap.val() === "finished") {
+          stopAndUpload();
+        } else if (snap.val() === "paused") {
+          document.getElementById("cam-status").textContent = "⏸ Match en pause";
+          document.getElementById("cam-status").className = "status-bar";
+        }
+      });
+    }
+
+    // ── Affichage visuel de l'annonce TTS ──
+    function listenForTTSVisual() {
+      const ttsRef = ref(rtdb, `sessions/${sessionId}/ttsCommand`);
+      let lastTs = 0;
+      onValue(ttsRef, (snap) => {
+        if (!snap.exists()) return;
+        const { text, timestamp } = snap.val();
+        if (timestamp <= lastTs || Date.now() - timestamp > 5000) return;
+        lastTs = timestamp;
+        const el = document.getElementById("tts-announce");
+        el.style.display = "block";
+        el.textContent   = text;
+        setTimeout(() => { el.style.display = "none"; }, 4000);
+      });
+    }
+
+    // ── Enregistrement local ──
+    function startRecording() {
+      if (!mediaStream) return;
+      chunks = [];
+      mediaRecorder = new MediaRecorder(mediaStream, { mimeType: "video/webm;codecs=vp9" });
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      mediaRecorder.start(1000);
+    }
+
+    // ── Upload Firebase Storage ──
+    async function stopAndUpload() {
+      if (!mediaRecorder || mediaRecorder.state === "inactive") return;
+      mediaRecorder.onstop = async () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const role = document.getElementById("role-select")?.value ?? "unknown";
+        const path = `matches/${sessionId}/${role}_${deviceId}.webm`;
+        try {
+          await uploadBytes(storageRef(storage, path), blob);
+          document.getElementById("cam-status").textContent = "✅ Vidéo uploadée !";
+          document.getElementById("cam-status").className = "status-bar ok";
+        } catch(e) {
+          document.getElementById("cam-status").textContent = "⚠ Erreur upload vidéo";
+          document.getElementById("cam-status").className = "status-bar error";
+        }
+      };
+      mediaRecorder.stop();
+    }
+  </script>
+</body>
+</html>

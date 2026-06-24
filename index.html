@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WRP — Wrestling Referee Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ══ TOPBAR ══ -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center">
+      <span class="topbar-logo">WRP</span>
+      <span class="topbar-sub">Wrestling Referee Pro</span>
+    </div>
+    <div class="topbar-right">
+      <button class="disc-btn active" id="btn-libre"  onclick="setDiscipline('libre')">Lutte Libre</button>
+      <button class="disc-btn inactive" id="btn-greco" onclick="setDiscipline('greco')">Gréco-romaine</button>
+      <span id="session-status" style="font-size:12px;color:#666">Initialisation…</span>
+    </div>
+  </header>
+
+  <!-- ══ SCOREBOARD ══ -->
+  <div class="scoreboard">
+    <div class="score-side">
+      <div class="score-label red">ROUGE</div>
+      <div class="score-number red" id="score-red">0</div>
+    </div>
+
+    <div class="chrono-block">
+      <div class="chrono" id="chrono">03:00</div>
+      <div class="period-label" id="period-label">PÉRIODE 1/2</div>
+      <div id="winner-badge" style="display:none" class="winner-badge"></div>
+    </div>
+
+    <div class="score-side">
+      <div class="score-label blue">BLEU</div>
+      <div class="score-number blue" id="score-blue">0</div>
+    </div>
+  </div>
+
+  <!-- ══ PASSIVITÉ BAR ══ -->
+  <div style="padding:0 24px;margin-bottom:8px">
+    <div id="passivity-label" style="font-size:11px;color:#666;margin-bottom:4px;display:none"></div>
+    <div class="passivity-bar" id="passivity-bar" style="display:none">
+      <div class="passivity-fill" id="passivity-fill" style="width:100%"></div>
+    </div>
+  </div>
+
+  <!-- ══ CONTENU PRINCIPAL ══ -->
+  <div class="main-content">
+
+    <!-- Matrice vidéo 2×2 -->
+    <div class="video-matrix">
+      <div class="video-cell" id="cell-front">
+        <video id="vid-front" autoplay playsinline muted style="display:none"></video>
+        <div class="video-cell-placeholder">
+          <div class="cam-icon">📷</div>
+          <div class="cam-name">Face</div>
+          <div class="cam-wait">En attente…</div>
+        </div>
+        <div class="video-badge">Face</div>
+      </div>
+      <div class="video-cell" id="cell-left">
+        <video id="vid-left" autoplay playsinline muted style="display:none"></video>
+        <div class="video-cell-placeholder">
+          <div class="cam-icon">📷</div>
+          <div class="cam-name">Côté G</div>
+          <div class="cam-wait">En attente…</div>
+        </div>
+        <div class="video-badge">Côté G</div>
+      </div>
+      <div class="video-cell" id="cell-right">
+        <video id="vid-right" autoplay playsinline muted style="display:none"></video>
+        <div class="video-cell-placeholder">
+          <div class="cam-icon">📷</div>
+          <div class="cam-name">Côté D</div>
+          <div class="cam-wait">En attente…</div>
+        </div>
+        <div class="video-badge">Côté D</div>
+      </div>
+      <div class="video-cell" id="cell-back">
+        <video id="vid-back" autoplay playsinline muted style="display:none"></video>
+        <div class="video-cell-placeholder">
+          <div class="cam-icon">📷</div>
+          <div class="cam-name">Arrière</div>
+          <div class="cam-wait">En attente…</div>
+        </div>
+        <div class="video-badge">Arrière</div>
+      </div>
+    </div>
+
+    <!-- Panneau droit -->
+    <div class="right-panel">
+
+      <!-- OTP -->
+      <div class="card">
+        <div class="card-title">Connexion téléphones</div>
+        <div class="otp-code" id="otp-display">------</div>
+        <div class="otp-status" id="phones-count">0 / 4 téléphones connectés</div>
+        <div id="phones-list">
+          <div class="phone-row off" id="phone-front">📷 Face — <span>En attente</span></div>
+          <div class="phone-row off" id="phone-left">📷 Côté G — <span>En attente</span></div>
+          <div class="phone-row off" id="phone-right">📷 Côté D — <span>En attente</span></div>
+          <div class="phone-row off" id="phone-back">📷 Arrière — <span>En attente</span></div>
+        </div>
+      </div>
+
+      <!-- Contrôles match -->
+      <div class="card">
+        <div class="card-title">Contrôle match</div>
+        <button class="btn btn-start" id="btn-start" onclick="handleStart()">▶ Démarrer</button>
+        <button class="btn btn-pause" id="btn-pause" onclick="handlePause()" disabled>⏸ Pause</button>
+        <button class="btn btn-reset" onclick="handleReset()">⏹ Arrêt / Reset</button>
+      </div>
+
+      <!-- Points manuels Rouge -->
+      <div class="card">
+        <div class="card-title">Points Rouge 🔴</div>
+        <div class="score-btns">
+          <button class="sbtn r1" onclick="addScore('red',1,'manuel')">+1 pt</button>
+          <button class="sbtn r2" onclick="addScore('red',2,'takedown')">+2 pts</button>
+          <button class="sbtn r4" onclick="addScore('red',4,'grand_amplitude')">+4 pts</button>
+          <button class="sbtn r5" onclick="addScore('red',5,'grand_amplitude_parfait')">+5 pts</button>
+        </div>
+        <button class="sbtn r2" style="width:100%;margin-top:8px" onclick="applyFoul('blue','faute')">🚫 Faute Bleu (+1 rouge)</button>
+      </div>
+
+      <!-- Points manuels Bleu -->
+      <div class="card">
+        <div class="card-title">Points Bleu 🔵</div>
+        <div class="score-btns">
+          <button class="sbtn b1" onclick="addScore('blue',1,'manuel')">+1 pt</button>
+          <button class="sbtn b2" onclick="addScore('blue',2,'takedown')">+2 pts</button>
+          <button class="sbtn b4" onclick="addScore('blue',4,'grand_amplitude')">+4 pts</button>
+          <button class="sbtn b5" onclick="addScore('blue',5,'grand_amplitude_parfait')">+5 pts</button>
+        </div>
+        <button class="sbtn b2" style="width:100%;margin-top:8px" onclick="applyFoul('red','faute')">🚫 Faute Rouge (+1 bleu)</button>
+      </div>
+
+      <!-- Journal des événements -->
+      <div class="card">
+        <div class="card-title">Journal</div>
+        <div class="event-log" id="event-log">
+          <div class="event-item" style="color:#444">Aucun événement</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SCRIPT ══ -->
+  <script type="module">
+    import { createSession, listenForPhones, broadcastStart, broadcastPause, broadcastStop } from "./session.js";
+    import { WRPMatch } from "./match.js";
+
+    // ── État global ──
+    let discipline = "libre";
+    let sessionId  = null;
+    let match      = null;
+
+    // ── Initialisation automatique ──
+    window.addEventListener("load", async () => {
+      const { sessionId: sid, otpCode } = await createSession(discipline);
+      sessionId = sid;
+      document.getElementById("otp-display").textContent = otpCode;
+      document.getElementById("session-status").textContent = "Session active";
+      document.getElementById("session-status").style.color = "#7c6ef5";
+
+      // Crée le match dans Firestore
+      const matchId = await WRPMatch.createInFirestore(sid, discipline, "Athlète Rouge", "Athlète Bleu");
+      match = new WRPMatch(matchId, sid, discipline);
+      match.onUpdate = renderState;
+
+      // Écoute les téléphones
+      listenForPhones(sid, updatePhones);
+    });
+
+    // ── Discipline ──
+    window.setDiscipline = (d) => {
+      discipline = d;
+      document.getElementById("btn-libre").className  = "disc-btn " + (d === "libre"  ? "active" : "inactive");
+      document.getElementById("btn-greco").className  = "disc-btn " + (d === "greco" ? "active" : "inactive");
+      if (match) match.discipline = d;
+    };
+
+    // ── Contrôles ──
+    window.handleStart = async () => {
+      await broadcastStart(sessionId);
+      match.start();
+      document.getElementById("btn-start").disabled = true;
+      document.getElementById("btn-pause").disabled = false;
+    };
+    window.handlePause = async () => {
+      await broadcastPause(sessionId);
+      match.pause();
+      document.getElementById("btn-start").disabled = false;
+      document.getElementById("btn-pause").disabled = true;
+    };
+    window.handleReset = async () => {
+      await broadcastStop(sessionId);
+      match.reset();
+      document.getElementById("btn-start").disabled = false;
+      document.getElementById("btn-pause").disabled = true;
+      document.getElementById("winner-badge").style.display = "none";
+      document.getElementById("event-log").innerHTML = '<div class="event-item" style="color:#444">Aucun événement</div>';
+    };
+
+    // ── Points ──
+    window.addScore = async (athlete, points, technique) => {
+      if (!match) return;
+      await match.addScore(athlete, points, technique);
+    };
+    window.applyFoul = async (athlete, type) => {
+      if (!match) return;
+      await match.applyFoul(athlete, type);
+    };
+
+    // ── Mise à jour UI ──
+    function renderState(state) {
+      document.getElementById("score-red").textContent  = state.scoreRed;
+      document.getElementById("score-blue").textContent = state.scoreBlue;
+
+      const m = Math.floor(state.chrono / 60).toString().padStart(2,"0");
+      const s = (state.chrono % 60).toString().padStart(2,"0");
+      const chronoEl = document.getElementById("chrono");
+      chronoEl.textContent = `${m}:${s}`;
+      chronoEl.className   = "chrono" + (state.running ? "" : " paused");
+
+      document.getElementById("period-label").textContent = `PÉRIODE ${state.period}/2`;
+
+      if (state.over && state.winner) {
+        const badge = document.getElementById("winner-badge");
+        badge.style.display = "inline-block";
+        badge.style.background = state.winner === "red" ? "#e85d30" : state.winner === "blue" ? "#3b7bd4" : "#666";
+        badge.textContent = state.winner === "red"  ? "🏆 VAINQUEUR : ROUGE"
+                          : state.winner === "blue" ? "🏆 VAINQUEUR : BLEU"
+                          : "ÉGALITÉ";
+      }
+
+      // Journal
+      if (state.events.length > 0) {
+        const log = document.getElementById("event-log");
+        const last = state.events[state.events.length - 1];
+        const div = document.createElement("div");
+        div.className = `event-item ${last.athlete}`;
+        const pts = last.points > 0 ? `+${last.points} pt${last.points > 1?"s":""}` : "faute";
+        div.innerHTML = `<span>${last.athlete === "red" ? "🔴" : "🔵"} ${last.technique}</span><span>${pts}</span>`;
+        if (log.firstChild?.style?.color === "rgb(68, 68, 68)") log.innerHTML = "";
+        log.prepend(div);
+      }
+    }
+
+    // ── Téléphones connectés ──
+    function updatePhones(phones) {
+      const roles = { front: "Face", left: "Côté G", right: "Côté D", back: "Arrière" };
+      let count = 0;
+      for (const [role, label] of Object.entries(roles)) {
+        const phone = phones.find(p => p.cameraRole === role && p.connected);
+        const rowEl = document.getElementById(`phone-${role}`);
+        const cellEl = document.getElementById(`cell-${role}`);
+        if (phone) {
+          count++;
+          rowEl.className = "phone-row ok";
+          rowEl.innerHTML = `📷 ${label} — <span>● Connecté</span>`;
+          cellEl.classList.add("connected");
+        } else {
+          rowEl.className = "phone-row off";
+          rowEl.innerHTML = `📷 ${label} — <span>En attente</span>`;
+          cellEl.classList.remove("connected");
+        }
+      }
+      document.getElementById("phones-count").textContent = `${count} / 4 téléphones connectés`;
+    }
+  </script>
+</body>
+</html>

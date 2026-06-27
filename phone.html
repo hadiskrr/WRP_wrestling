@@ -2,669 +2,359 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F5F4F0">
-<title>WRP Caméra</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>WRP — Caméra</title>
+<link rel="stylesheet" href="style.css">
 <style>
-/* ═══ RESET & TOKENS MODE CLAIR ═══ */
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{
-  --bg:#F5F4F0; --surface:#FFFFFF; --card:rgba(255,255,255,0.90);
-  --brd:#E4E2DC; --brd2:rgba(0,0,0,0.06); --hi:rgba(255,255,255,0.95);
-  --text:#1C1C1E; --dim:#6C6C70; --sub:#AEAEB2;
-  --violet:#5E5CE6; --vl:rgba(94,92,230,0.09); --vb:rgba(94,92,230,0.22);
-  --red:#E5392A; --red-l:rgba(229,57,42,0.09);
-  --blue:#1D6FE8; --blue-l:rgba(29,111,232,0.09);
-  --green:#28A745; --gold:#B8880A;
-  --sh:0 2px 12px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.04);
-  --r:14px;
-}
-html,body{
-  height:100%;background:var(--bg);color:var(--text);
-  font-family:'Inter',sans-serif;overflow-x:hidden;
-}
-body{display:flex;flex-direction:column;min-height:100dvh}
-
-/* ═══ HEADER ═══ */
-.hdr{
-  position:sticky;top:0;z-index:20;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:env(safe-area-inset-top,12px) 18px 12px;
-  padding-top:calc(env(safe-area-inset-top,0px) + 12px);
-  background:rgba(245,244,240,0.92);
-  border-bottom:1px solid var(--brd);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-}
-.h-logo svg{height:24px;width:auto}
-.schip{
-  display:flex;align-items:center;gap:6px;padding:5px 12px;
-  border-radius:20px;background:var(--surface);border:1px solid var(--brd);
-  font-size:11px;font-weight:500;color:var(--dim);
-  box-shadow:var(--sh);transition:all .25s;
-}
-.schip.live{border-color:rgba(40,167,69,.35);color:var(--green);background:rgba(40,167,69,.06)}
-.sdot{width:6px;height:6px;border-radius:50%;background:var(--sub);flex-shrink:0;transition:all .25s}
-.sdot.live{background:var(--green)}
-
-/* ═══ PAGES ═══ */
-.page{display:none;flex:1;flex-direction:column;padding:16px;gap:12px;position:relative;z-index:1}
-.page.show{display:flex}
-
-/* ═══ CARD ═══ */
-.card{
-  background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:20px;
-  box-shadow:var(--sh),inset 0 1px 0 var(--hi);
-}
-.card-title{font-size:19px;font-weight:700;color:var(--text);margin-bottom:4px}
-.card-sub{font-size:13px;color:var(--dim);margin-bottom:18px;line-height:1.5}
-
-/* ═══ CHAMPS ═══ */
-.f{margin-bottom:14px}
-.f label{display:block;font-size:11px;font-weight:600;letter-spacing:.8px;
-  color:var(--dim);text-transform:uppercase;margin-bottom:7px}
-.inp{
-  width:100%;padding:14px 15px;background:#fff;
-  border:1.5px solid var(--brd);border-radius:12px;
-  color:var(--text);font-size:24px;font-family:'JetBrains Mono',monospace;
-  font-weight:700;text-align:center;letter-spacing:9px;
-  outline:none;-webkit-appearance:none;transition:border-color .18s,box-shadow .18s;
-  box-shadow:0 1px 3px rgba(0,0,0,.04);
-}
-.inp::placeholder{color:var(--sub);letter-spacing:4px;font-size:18px}
-.inp:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(94,92,230,.12)}
-.sw-wrap{position:relative}
-.sel{
-  width:100%;padding:13px 15px;padding-right:38px;
-  background:#fff;border:1.5px solid var(--brd);border-radius:12px;
-  color:var(--text);font-size:15px;font-family:'Inter',sans-serif;
-  outline:none;-webkit-appearance:none;cursor:pointer;
-  transition:border-color .18s;box-shadow:0 1px 3px rgba(0,0,0,.04);
-}
-.sel:focus{border-color:var(--violet)}
-.sw-wrap::after{
-  content:'';position:absolute;right:14px;top:50%;transform:translateY(-50%);
-  width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
-  border-top:5px solid var(--dim);pointer-events:none;
-}
-
-/* ═══ BOUTON PRINCIPAL ═══ */
-.btn-m{
-  width:100%;padding:15px;border-radius:13px;border:none;cursor:pointer;
-  font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:#fff;
-  background:linear-gradient(160deg,#6B69F0 0%,var(--violet) 100%);
-  box-shadow:0 2px 12px rgba(94,92,230,.28),inset 0 1px 0 rgba(255,255,255,.18);
-  display:flex;align-items:center;justify-content:center;gap:9px;
-  transition:all .18s;min-height:52px;touch-action:manipulation;
-}
-.btn-m:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 18px rgba(94,92,230,.36)}
-.btn-m:active{transform:scale(.97)}.btn-m:disabled{opacity:.38;cursor:not-allowed;transform:none}
-.btn-m svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;flex-shrink:0}
-
-/* ═══ STATUS BAR ═══ */
-.sb{
-  padding:12px 14px;border-radius:11px;font-size:12px;font-weight:500;
-  text-align:center;line-height:1.5;background:rgba(0,0,0,.03);
-  color:var(--dim);border:1px solid var(--brd);transition:all .25s;
-}
-.sb.ok{background:rgba(40,167,69,.07);color:var(--green);border-color:rgba(40,167,69,.22)}
-.sb.err{background:rgba(229,57,42,.07);color:var(--red);border-color:rgba(229,57,42,.22)}
-.sb.live{background:var(--vl);color:var(--violet);border-color:var(--vb)}
-
-/* ═══ SCORE LIVE ═══ */
-.live-score{
-  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
-  padding:12px 15px;border-radius:13px;
-  background:var(--surface);border:1px solid var(--brd);
-  box-shadow:var(--sh),inset 0 1px 0 var(--hi);
-}
-.ls-s{text-align:center}
-.ls-l{font-size:8px;font-weight:700;letter-spacing:2.5px;margin-bottom:4px;text-transform:uppercase}
-.ls-l.r{color:var(--red)}.ls-l.b{color:var(--blue)}
-.ls-n{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:700;line-height:1}
-.ls-n.r{color:var(--red)}.ls-n.b{color:var(--blue)}
-.ls-m{text-align:center;padding:0 8px}
-.ls-c{font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--text);font-weight:600}
-.ls-p{font-size:8px;color:var(--dim);font-weight:700;letter-spacing:1.5px;margin-top:3px}
-
-/* ═══ CAMÉRA ═══ */
-.cam-wrap{
-  position:relative;border-radius:13px;overflow:hidden;
-  background:#111;border:1px solid var(--brd);
-  flex:1;min-height:220px;box-shadow:var(--sh);
-}
-#cam-v{width:100%;height:100%;object-fit:cover;display:block}
-#cv-mat-ph{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-#cv-pose-ph{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
-
-/* Badges caméra */
-.rec-pill{
-  position:absolute;top:10px;left:10px;z-index:5;display:none;
-  align-items:center;gap:6px;
-  background:rgba(229,57,42,.90);
-  padding:5px 11px;border-radius:8px;font-size:11px;font-weight:700;color:#fff;
-}
-.rdot{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
-.lift-pill{
-  position:absolute;top:10px;right:10px;z-index:6;display:none;
-  background:rgba(229,57,42,.10);border:1px solid rgba(229,57,42,.30);
-  border-radius:8px;padding:5px 12px;font-size:11px;font-weight:700;color:var(--red);
-}
-.cam-ann{
-  position:absolute;bottom:11px;left:50%;transform:translateX(-50%);
-  z-index:6;display:none;
-  background:rgba(255,255,255,.95);border:1px solid var(--brd);
-  border-radius:9px;padding:7px 16px;font-size:13px;font-weight:700;color:var(--text);
-  white-space:nowrap;max-width:92%;text-align:center;
-  box-shadow:var(--sh);animation:ann .22s ease;
-}
-@keyframes ann{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-
-/* ═══ BARRE CONTRÔLES ═══ */
-.cam-ctrl{
-  background:var(--surface);border:1px solid var(--brd);border-radius:13px;
-  padding:13px 15px;box-shadow:var(--sh),inset 0 1px 0 var(--hi);
-  display:flex;flex-direction:column;gap:9px;
-  padding-bottom:calc(13px + env(safe-area-inset-bottom,0px));
-}
-.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.role-chip{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:6px 12px;border-radius:9px;
-  background:var(--vl);border:1px solid var(--vb);
-  color:var(--violet);font-size:11px;font-weight:700;
-}
-.role-chip svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.5}
-.opts{display:flex;gap:5px}
-.opt{
-  padding:6px 11px;border-radius:8px;border:1px solid var(--brd);
-  background:var(--surface);color:var(--dim);font-size:10px;font-weight:700;
-  cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;
-  touch-action:manipulation;
-}
-.opt.on{background:var(--vl);border-color:var(--vb);color:var(--violet)}
-.opt:active{transform:scale(.92)}
-
-/* ═══ BOUTON DÉCONNEXION ═══ */
-.btn-logout{
-  width:100%;padding:12px;border-radius:11px;border:1px solid var(--brd);
-  background:transparent;color:var(--dim);font-size:13px;font-weight:600;
-  font-family:'Inter',sans-serif;cursor:pointer;transition:all .15s;
-  touch-action:manipulation;
-}
-.btn-logout:hover{background:rgba(229,57,42,.06);color:var(--red);border-color:rgba(229,57,42,.22)}
-.btn-logout:active{transform:scale(.97)}
+  /* Overrides spécifiques phone — full-screen camera */
+  html, body { height: 100%; height: 100dvh; overflow: hidden; background: #000; }
+  * { -webkit-tap-highlight-color: transparent; user-select: none; }
 </style>
 </head>
 <body>
+<div class="phone-root" id="root">
 
-<!-- HEADER -->
-<header class="hdr">
-  <div class="h-logo">
-    <svg viewBox="0 0 160 46" fill="none">
-      <text x="2" y="38" font-family="'Inter',sans-serif" font-size="44" font-weight="900"
-            font-style="italic" fill="#1C1C1E" letter-spacing="-2">WRP</text>
-      <rect x="2" y="43" width="155" height="2.5" rx="1.25" fill="#1C1C1E" opacity="0.70"/>
-    </svg>
-  </div>
-  <div class="schip" id="schip">
-    <div class="sdot" id="sdot"></div>
-    <span id="stxt">Déconnecté</span>
-  </div>
-</header>
+  <!-- Full-screen video + canvas skeleton -->
+  <video id="phone-video" autoplay playsinline muted></video>
+  <canvas id="phone-canvas"></canvas>
 
-<!-- PAGE CONNEXION -->
-<div class="page show" id="pg-conn">
-  <div class="card">
-    <div class="card-title">Rejoindre un match</div>
-    <div class="card-sub">Entrez le code affiché sur le dashboard de l'arbitre.</div>
-    <div class="f">
-      <label>Code OTP</label>
-      <input class="inp" id="otp-in" type="tel" inputmode="numeric"
-             maxlength="6" placeholder="000000" autocomplete="one-time-code">
+  <!-- HUD TOP -->
+  <div class="phone-hud-top">
+    <span class="phone-brand">WRP</span>
+    <div class="phone-status-pill" id="status-pill">
+      <div class="status-dot"></div>
+      <span id="status-text">Connexion…</span>
     </div>
-    <div class="f">
-      <label>Rôle caméra</label>
-      <div class="sw-wrap">
-        <select class="sel" id="role-in">
-          <option value="front">📷  Face — devant le tapis</option>
-          <option value="left">📷  Côté Gauche</option>
-          <option value="right">📷  Côté Droit</option>
-          <option value="back">📷  Arrière</option>
-        </select>
+  </div>
+
+  <!-- HUD BOTTOM -->
+  <div class="phone-hud-bottom">
+    <div class="phone-info-row">
+      <div class="phone-info-chip">
+        📍 <span id="role-label" class="accent">Cam 1</span>
+      </div>
+      <div class="phone-info-chip">
+        Session <span id="session-chip" class="accent">—</span>
+      </div>
+      <div class="phone-ai-status" id="ai-status">
+        <div class="status-dot"></div>
+        IA en ligne
       </div>
     </div>
-    <button class="btn-m" id="btn-join" onclick="joinMatch()">
-      <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      Rejoindre le match
-    </button>
   </div>
-  <div class="sb" id="jst">Entrez le code OTP du dashboard</div>
-  <!-- Déconnexion depuis la page de connexion -->
-  <button class="btn-logout" onclick="doLogout()">Se déconnecter</button>
+
+  <!-- JOIN SCREEN — affiché avant que la caméra démarre -->
+  <div class="phone-join" id="join-screen">
+    <div class="phone-join-card">
+      <div class="join-title">WRP</div>
+      <div class="join-sub">
+        Vous rejoignez une session d'arbitrage en tant que<br>flux vidéo anonyme.
+      </div>
+
+      <div class="join-session-id" id="join-session-display">—</div>
+
+      <select class="join-role-select" id="role-select">
+        <option value="camera_1">📹 Caméra 1 — Vue Face</option>
+        <option value="camera_2">📹 Caméra 2 — Vue Côté</option>
+        <option value="camera_3">📹 Caméra 3 — Vue Dessus</option>
+        <option value="camera_4">📹 Caméra 4 — Vue Arrière</option>
+      </select>
+
+      <div id="join-error" style="font-size:12px;color:var(--red);text-align:center;min-height:18px;"></div>
+
+      <button class="join-btn" id="join-btn" onclick="doJoin()">
+        Rejoindre la session →
+      </button>
+
+      <div style="font-size:11px;color:var(--text-muted);text-align:center;">
+        Aucune création de compte requise
+      </div>
+    </div>
+  </div>
+
 </div>
 
-<!-- PAGE CAMÉRA -->
-<div class="page" id="pg-cam">
-  <!-- Score en direct -->
-  <div class="live-score">
-    <div class="ls-s"><div class="ls-l r">ROUGE</div><div class="ls-n r" id="l-r">0</div></div>
-    <div class="ls-m"><div class="ls-c" id="l-c">03:00</div><div class="ls-p" id="l-p">PÉRIODE 1/2</div></div>
-    <div class="ls-s"><div class="ls-l b">BLEU</div><div class="ls-n b" id="l-b">0</div></div>
-  </div>
-  <!-- Vidéo + IA -->
-  <div class="cam-wrap" id="cam-wrap">
-    <video id="cam-v" autoplay playsinline muted></video>
-    <canvas id="cv-mat-ph"></canvas>
-    <canvas id="cv-pose-ph"></canvas>
-    <div class="rec-pill" id="rec-pill"><div class="rdot"></div>REC</div>
-    <div class="lift-pill" id="lift-pill">⬆ Décollage</div>
-    <div class="cam-ann" id="cam-ann"></div>
-  </div>
-  <!-- Contrôles -->
-  <div class="cam-ctrl">
-    <div class="ctrl-row">
-      <div class="role-chip" id="role-chip">
-        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="2"/><polygon points="16,9 20,7 20,17 16,15"/></svg>
-        <span id="role-lbl">Face</span>
-      </div>
-      <div class="opts">
-        <button class="opt" id="opt-flip" onclick="flipCam()">↺ Flip</button>
-        <button class="opt on" id="opt-sk" onclick="toggleSk()">Squelette</button>
-      </div>
-    </div>
-    <div class="sb" id="cam-st">En attente du démarrage…</div>
-    <button class="btn-logout" onclick="doLogout()">Se déconnecter</button>
-  </div>
-</div>
-
-<!-- MediaPipe CDN -->
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
-
+<!-- ── SCRIPTS ──────────────────────────────────────────── -->
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import{getDatabase,ref,set,get,onValue,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-import{getStorage,ref as sRef,uploadBytes}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+import { initializeApp }  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, off, update, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { joinSession, getCurrentSessionId, listenForSessionStatus } from "./session.js";
+import { startTTSListener } from "./tts.js";
+import { processFrame, smoothPose } from "./rules-engine.js";
 
-const FB={apiKey:"AIzaSyCOKKMlKBWpb46zKv5rmMsYWgkMaD9MLmg",authDomain:"wrpv-adae0.firebaseapp.com",
-  databaseURL:"https://wrpv-adae0-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId:"wrpv-adae0",storageBucket:"wrpv-adae0.firebasestorage.app",
-  messagingSenderId:"134828120935",appId:"1:134828120935:web:5182a34a497e38a819adc2"};
-const fbapp=initializeApp(FB);
-const auth=getAuth(fbapp),rtdb=getDatabase(fbapp),storage=getStorage(fbapp);
+// ── Firebase ─────────────────────────────────────────────
+const FB = {
+  apiKey: "AIzaSyCOKKMlKBWpb46zKv5rmMsYWgkMaD9MLmg",
+  authDomain: "wrpv-adae0.firebaseapp.com",
+  databaseURL: "https://wrpv-adae0-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "wrpv-adae0",
+  storageBucket: "wrpv-adae0.firebasestorage.app",
+  messagingSenderId: "134828120935",
+  appId: "1:134828120935:web:5182a34a497e38a819adc2"
+};
+const app  = initializeApp(FB);
+const rtdb = getDatabase(app);
 
-/* ── PERSISTANCE ── */
-const SID_K='wrp_ph_sid',ROLE_K='wrp_ph_role';
-let sid=null,devId=localStorage.getItem('wrp_ph_dev')||(()=>{
-  const id='ph_'+Math.random().toString(36).slice(2,9);
-  localStorage.setItem('wrp_ph_dev',id);return id;
-})();
-let myRole='front',stream=null,recorder=null,chunks=[];
-let pc=null,clockOffset=0,lastTTS=0;
-let facingMode='environment',showSk=true;
-let poseInst=null,camInst=null,floorBaseline=null,liftCool=false;
-let aiFrame=0;
+// ── Session depuis URL ────────────────────────────────────
+const sessionId = new URLSearchParams(window.location.search).get("session");
+const joinScreen = document.getElementById("join-screen");
 
-const ROLE_LABELS={front:'Face',left:'Côté G',right:'Côté D',back:'Arrière'};
-const SKEL_PAIRS=[
+if (sessionId) {
+  document.getElementById("join-session-display").textContent = sessionId;
+  document.getElementById("session-chip").textContent = sessionId;
+} else {
+  // Pas de session dans l'URL → affiche un message d'erreur
+  document.getElementById("join-error").textContent =
+    "Aucune session dans l'URL. Scannez le QR Code affiché sur le tableau de bord.";
+  document.getElementById("join-btn").disabled = true;
+}
+
+// ── Join ──────────────────────────────────────────────────
+let stopTTS = null;
+let stopStatusListener = null;
+let mediaStream = null;
+let frameLoop   = null;
+let deviceId    = null;
+
+window.doJoin = async () => {
+  if (!sessionId) return;
+  const btn = document.getElementById("join-btn");
+  btn.disabled = true;
+  btn.textContent = "Connexion…";
+
+  try {
+    const role   = document.getElementById("role-select").value;
+    const result = await joinSession(sessionId, role);
+    deviceId = result.deviceId;
+
+    document.getElementById("role-label").textContent = role.replace("_", " ");
+
+    // Cache le join screen
+    joinScreen.style.display = "none";
+
+    // Démarre caméra
+    await startCamera();
+
+    // TTS listener
+    stopTTS = startTTSListener(sessionId);
+
+    // Écoute statut session
+    stopStatusListener = listenForSessionStatus(sessionId, (status) => {
+      updateStatus(status);
+    });
+
+    // Écoute commandes de match depuis RTDB
+    const matchRef = ref(rtdb, `sessions/${sessionId}/startTrigger`);
+    onValue(matchRef, (snap) => {
+      if (snap.exists()) startAILoop();
+    });
+
+    setStatus("live", "En direct");
+  } catch (err) {
+    console.error(err);
+    document.getElementById("join-error").textContent = err.message || "Erreur de connexion";
+    btn.disabled = false;
+    btn.textContent = "Rejoindre la session →";
+  }
+};
+
+// ── Caméra ────────────────────────────────────────────────
+async function startCamera() {
+  const video = document.getElementById("phone-video");
+  const canvas = document.getElementById("phone-canvas");
+
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: "environment", // Caméra arrière par défaut
+        width:  { ideal: 1280 },
+        height: { ideal: 720 },
+        frameRate: { ideal: 30, max: 60 }
+      },
+      audio: false
+    });
+    video.srcObject = mediaStream;
+
+    video.addEventListener("loadedmetadata", () => {
+      canvas.width  = video.videoWidth;
+      canvas.height = video.videoHeight;
+    }, { once: true });
+
+    await video.play();
+  } catch (err) {
+    console.error("Camera error:", err);
+    setStatus("error", "Caméra refusée");
+    throw err;
+  }
+}
+
+// ── Boucle IA ─────────────────────────────────────────────
+// Note : MediaPipe est chargé via CDN — la boucle ci-dessous
+// est la structure d'intégration. Elle envoie les poses
+// détectées au serveur via RTDB et au moteur de règles local.
+
+const FRAME_INTERVAL_MS = 33; // ~30 fps
+let lastFrameTime = 0;
+let aiRunning = false;
+
+function startAILoop() {
+  if (aiRunning) return;
+  aiRunning = true;
+
+  // Charge MediaPipe Pose dynamiquement si disponible
+  if (typeof Pose !== "undefined") {
+    initMediaPipe();
+  } else {
+    // Fallback : boucle canvas simple (sans squelette IA)
+    frameLoop = setInterval(() => renderCameraFrame(), FRAME_INTERVAL_MS);
+  }
+  document.getElementById("ai-status").style.display = "flex";
+}
+
+// MediaPipe Pose integration skeleton
+function initMediaPipe() {
+  const video  = document.getElementById("phone-video");
+  const canvas = document.getElementById("phone-canvas");
+  const ctx    = canvas.getContext("2d");
+
+  const pose = new Pose({
+    locateFile: (file) =>
+      `https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/${file}`
+  });
+  pose.setOptions({
+    modelComplexity:    1,
+    smoothLandmarks:    false, // On gère le lissage en JS (EMA)
+    enableSegmentation: false,
+    minDetectionConfidence: 0.55,
+    minTrackingConfidence:  0.50
+  });
+
+  pose.onResults((results) => {
+    const now = Date.now();
+    if (now - lastFrameTime < FRAME_INTERVAL_MS) return;
+    lastFrameTime = now;
+
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (results.poseLandmarks) {
+      drawSkeleton(ctx, results.poseLandmarks, canvas.width, canvas.height);
+
+      // Envoie les landmarks au RTDB (pour le PC)
+      const role = localStorage.getItem("wrp_role") || "camera_1";
+      sendPoseToRTDB(results.poseLandmarks, role, now);
+    }
+  });
+
+  const camera = new Camera(video, {
+    onFrame: async () => { await pose.send({ image: video }); },
+    width: 1280, height: 720
+  });
+  camera.start();
+}
+
+// Dessin du squelette
+const POSE_CONNECTIONS = [
   [11,12],[11,13],[13,15],[12,14],[14,16],
-  [15,17],[15,19],[16,18],[16,20],
   [11,23],[12,24],[23,24],
-  [23,25],[25,27],[27,29],[27,31],
-  [24,26],[26,28],[28,30],[28,32],
+  [23,25],[25,27],[24,26],[26,28],
+  [27,29],[29,31],[28,30],[30,32]
 ];
-const COLORS=['#E5392A','#1D6FE8'];
+function drawSkeleton(ctx, landmarks, w, h) {
+  ctx.strokeStyle = "rgba(139,124,248,0.85)";
+  ctx.lineWidth   = 2;
+  ctx.lineCap     = "round";
 
-/* ── AUTH + PERSISTANCE SESSION ── */
-onAuthStateChanged(auth,async u=>{
-  if(!u){location.href='login.html';return;}
-  const savedSid=localStorage.getItem(SID_K);
-  const savedRole=localStorage.getItem(ROLE_K)||'front';
-  if(savedSid){
-    try{
-      const snap=await get(ref(rtdb,`sessions/${savedSid}`));
-      if(snap.exists()&&snap.val().status!=='finished'){
-        await reconnect(savedSid,savedRole);return;
-      }
-    }catch(e){console.warn('Restore fail',e);}
+  for (const [a, b] of POSE_CONNECTIONS) {
+    const lmA = landmarks[a], lmB = landmarks[b];
+    if (!lmA || !lmB || lmA.visibility < 0.4 || lmB.visibility < 0.4) continue;
+    ctx.beginPath();
+    ctx.moveTo(lmA.x * w, lmA.y * h);
+    ctx.lineTo(lmB.x * w, lmB.y * h);
+    ctx.stroke();
   }
-  /* Pas de session à restaurer — affiche la page connexion */
-  document.getElementById('pg-conn').classList.add('show');
+
+  // Points articulaires
+  for (const lm of landmarks) {
+    if (lm.visibility < 0.4) continue;
+    ctx.beginPath();
+    ctx.arc(lm.x * w, lm.y * h, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(248, 248, 255, 0.90)";
+    ctx.fill();
+  }
+}
+
+// Envoi RTDB des landmarks (throttlé à ~10fps pour économiser la bande passante)
+let lastPoseWrite = 0;
+async function sendPoseToRTDB(landmarks, role, now) {
+  if (now - lastPoseWrite < 100) return; // max 10 fps vers RTDB
+  lastPoseWrite = now;
+
+  const did = localStorage.getItem("wrp_deviceId") || "unknown";
+  const sid = sessionId;
+
+  // Serialise seulement les landmarks visibles pour économiser les octets
+  const slim = landmarks.map(lm => ({
+    x: +lm.x.toFixed(4),
+    y: +lm.y.toFixed(4),
+    z: +lm.z.toFixed(4),
+    v: +lm.visibility.toFixed(3)
+  }));
+
+  try {
+    await update(ref(rtdb, `sessions/${sid}/poses/${role}`), {
+      landmarks:  slim,
+      deviceId:   did,
+      timestamp:  now,
+      serverTime: serverTimestamp()
+    });
+  } catch (e) {
+    // Silently ignore — l'écriture peut échouer si hors ligne
+  }
+}
+
+// Rendu camera simple (fallback sans MediaPipe)
+function renderCameraFrame() {
+  const video  = document.getElementById("phone-video");
+  const canvas = document.getElementById("phone-canvas");
+  const ctx    = canvas.getContext("2d");
+  if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
+  }
+  // Overlay léger en mode sans IA
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// ── Statut ────────────────────────────────────────────────
+function setStatus(type, text) {
+  const pill = document.getElementById("status-pill");
+  const span = document.getElementById("status-text");
+  span.textContent = text;
+  pill.className = `phone-status-pill ${type}`;
+}
+
+function updateStatus(sessionStatus) {
+  switch (sessionStatus) {
+    case "waiting":  setStatus("", "En attente"); break;
+    case "active":   setStatus("live", "En direct"); break;
+    case "paused":   setStatus("", "Pause"); break;
+    case "finished": setStatus("error", "Session terminée"); break;
+  }
+}
+
+// ── Nettoyage ─────────────────────────────────────────────
+window.addEventListener("beforeunload", () => {
+  if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+  if (frameLoop) clearInterval(frameLoop);
+  if (stopTTS) stopTTS();
+  if (stopStatusListener) stopStatusListener();
 });
-
-async function reconnect(savedSid,savedRole){
-  sid=savedSid;myRole=savedRole;
-  setSt('info','Reconnexion en cours…');
-  try{await syncClock();}catch(e){}
-  const ok=await startCam(savedRole);
-  if(!ok)return;
-  await registerPhone(savedRole);
-  setChip(true,'Reconnecté');
-  updateRoleChip(savedRole);
-  goToCamPage();
-  await startWebRTC();
-  listenMatch();listenScore();listenTTS();
-}
-
-/* ── JOIN MATCH ── */
-window.joinMatch=async()=>{
-  const otp=document.getElementById('otp-in').value.trim();
-  const role=document.getElementById('role-in').value;
-  const btn=document.getElementById('btn-join');
-  if(!/^\d{6}$/.test(otp)){setSt('err','Code OTP : 6 chiffres exactement');return;}
-  btn.disabled=true;setSt('','Recherche de la session…');
-  let found=null;
-  try{
-    const snap=await get(ref(rtdb,'sessions'));
-    snap&&snap.forEach(c=>{const v=c.val();
-      if(v.otpCode===otp&&v.status!=='finished')found=c.key;});
-  }catch(e){setSt('err','Erreur Firebase : '+e.message);btn.disabled=false;return;}
-  if(!found){setSt('err','Session introuvable ou expirée');btn.disabled=false;return;}
-  sid=found;myRole=role;
-  localStorage.setItem(SID_K,sid);localStorage.setItem(ROLE_K,role);
-  try{await syncClock();}catch(e){}
-  setSt('ok','Session trouvée — accès caméra…');
-  const ok=await startCam(role);
-  if(!ok){btn.disabled=false;return;}
-  await registerPhone(role);
-  setChip(true,'Connecté');updateRoleChip(role);goToCamPage();
-  await startWebRTC();
-  listenMatch();listenScore();listenTTS();
-};
-
-async function syncClock(){
-  const t1=Date.now();
-  const os=await get(ref(rtdb,'.info/serverTimeOffset'));
-  clockOffset=os.val()+(Date.now()-t1)/2;
-}
-
-async function registerPhone(role){
-  await set(ref(rtdb,`sessions/${sid}/phones/${devId}`),{
-    cameraRole:role,connected:true,
-    userAgent:navigator.userAgent.slice(0,80),
-    joinedAt:serverTimestamp(),
-  });
-}
-
-/* ── DÉCONNEXION ── */
-window.doLogout=async()=>{
-  /* Arrêt propre */
-  if(recorder&&recorder.state!=='inactive')recorder.stop();
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  if(pc)pc.close();
-  if(camInst)camInst.stop();
-  if(sid)await set(ref(rtdb,`sessions/${sid}/phones/${devId}/connected`),false).catch(()=>{});
-  localStorage.removeItem(SID_K);localStorage.removeItem(ROLE_K);
-  await signOut(auth);
-  location.href='login.html';
-};
-
-/* ── CAMÉRA ── */
-async function startCam(role){
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  const constraints={video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false};
-  try{stream=await navigator.mediaDevices.getUserMedia(constraints);}
-  catch(e1){
-    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
-    catch(e2){
-      try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
-      catch(e3){setSt('err','Caméra inaccessible — autorisez l\'accès dans les paramètres du navigateur');return false;}
-    }
-  }
-  document.getElementById('cam-v').srcObject=stream;
-  return true;
-}
-
-/* ── FLIP ── */
-window.flipCam=async()=>{
-  facingMode=facingMode==='environment'?'user':'environment';
-  document.getElementById('opt-flip').className='opt'+(facingMode==='user'?' on':'');
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode,width:{ideal:1920},height:{ideal:1080}},audio:false});
-    document.getElementById('cam-v').srcObject=stream;}
-  catch(e){setSt('err','Impossible de changer de caméra');}
-};
-
-/* ── SQUELETTE ── */
-window.toggleSk=()=>{
-  showSk=!showSk;
-  document.getElementById('opt-sk').className='opt'+(showSk?' on':'');
-};
-
-/* ── MEDIAPIPE POSE ── */
-function initPose(){
-  if(poseInst)return;
-  poseInst=new Pose({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/pose/${f}`});
-  poseInst.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,
-    minDetectionConfidence:.55,minTrackingConfidence:.55});
-  poseInst.onResults(onPoseResults);
-  const v=document.getElementById('cam-v');
-  camInst=new Camera(v,{
-    onFrame:async()=>{aiFrame++;if(poseInst)await poseInst.send({image:v});},
-    width:480,height:270,
-  });
-  camInst.start();
-}
-
-const poseBuffer=[null,null];
-let poseToggle=false;
-
-function onPoseResults(r){
-  /* Stocke en alternance pour simuler 2 corps */
-  poseBuffer[poseToggle?0:1]=r.poseLandmarks||null;
-  poseToggle=!poseToggle;
-  renderPose();
-  if(r.poseLandmarks)detectLift(r.poseLandmarks);
-}
-
-function renderPose(){
-  const cv=document.getElementById('cv-pose-ph');
-  if(!cv.width)return;
-  const ctx=cv.getContext('2d');
-  ctx.clearRect(0,0,cv.width,cv.height);
-  poseBuffer.forEach((lm,idx)=>{if(lm&&showSk)drawSkel(ctx,lm,cv.width,cv.height,COLORS[idx]);});
-}
-
-function drawSkel(ctx,lm,W,H,color){
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  /* Lignes */
-  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.globalAlpha=0.88;
-  SKEL_PAIRS.forEach(([a,b])=>{
-    const A=lm[a],B=lm[b];
-    if(!A||!B||A.visibility<.25||B.visibility<.25)return;
-    ctx.beginPath();ctx.moveTo(A.x*W,A.y*H);ctx.lineTo(B.x*W,B.y*H);ctx.stroke();
-  });
-  /* Articulations */
-  ctx.fillStyle=color;ctx.globalAlpha=0.80;
-  lm.forEach((p,i)=>{
-    if(i<11||p.visibility<.28)return;
-    const r=i===11||i===12||i===23||i===24?5.5:3.5;
-    ctx.beginPath();ctx.arc(p.x*W,p.y*H,r,0,Math.PI*2);ctx.fill();
-  });
-  /* Tête */
-  const n=lm[0];
-  if(n&&n.visibility>.28){
-    ctx.beginPath();ctx.arc(n.x*W,n.y*H,11,0,Math.PI*2);
-    ctx.strokeStyle=color;ctx.lineWidth=3;ctx.globalAlpha=0.88;ctx.stroke();
-  }
-  ctx.restore();
-}
-
-/* ── TAPIS EN PERSPECTIVE ── */
-function drawMat(){
-  const cv=document.getElementById('cv-mat-ph');if(!cv.width)return;
-  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
-  const W=cv.width,H=cv.height;
-  const cx=W*.50,cy=H*.78,rx=W*.38,ry=H*.11;
-  /* Zone protection */
-  ctx.beginPath();ctx.ellipse(cx,cy,rx*1.28,ry*1.28,0,0,Math.PI*2);
-  ctx.strokeStyle='rgba(0,0,0,0.10)';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='rgba(180,160,120,0.06)';ctx.fill();
-  /* Zone centrale */
-  ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
-  ctx.strokeStyle='rgba(94,92,230,0.48)';ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle='rgba(94,92,230,0.05)';ctx.fill();
-  /* Ligne centrale + point */
-  ctx.beginPath();ctx.moveTo(cx-rx,cy);ctx.lineTo(cx+rx,cy);
-  ctx.strokeStyle='rgba(94,92,230,0.28)';ctx.lineWidth=1;ctx.stroke();
-  ctx.beginPath();ctx.arc(cx,cy,4.5,0,Math.PI*2);
-  ctx.fillStyle='rgba(94,92,230,0.45)';ctx.fill();
-}
-
-/* ── DÉTECTION DÉCOLLAGE ── */
-function detectLift(lm){
-  const la=lm[27],ra=lm[28];
-  if(!la||!ra||la.visibility<.40||ra.visibility<.40)return;
-  const H=document.getElementById('cv-pose-ph').height||300;
-  const ankleY=(la.y+ra.y)/2*H;
-  if(floorBaseline===null||ankleY>floorBaseline){floorBaseline=ankleY;return;}
-  const dist=floorBaseline-ankleY;
-  if(dist>45&&!liftCool){
-    liftCool=true;setTimeout(()=>liftCool=false,2500);
-    const msg=`⬆ Décollage ${Math.round(dist)}px`;
-    document.getElementById('lift-pill').style.display='block';
-    setTimeout(()=>document.getElementById('lift-pill').style.display='none',2000);
-    showAnn(msg);speak('Décollage détecté');
-    if(sid)set(ref(rtdb,`sessions/${sid}/ttsCommand`),{text:'Décollage détecté',timestamp:Date.now()});
-  }
-}
-
-function resizeCvs(){
-  const w=document.getElementById('cam-wrap');if(!w)return;
-  const W=w.clientWidth,H=w.clientHeight;
-  ['cv-mat-ph','cv-pose-ph'].forEach(id=>{
-    const c=document.getElementById(id);if(c){c.width=W;c.height=H;}
-  });
-  drawMat();
-}
-new ResizeObserver(resizeCvs).observe(document.getElementById('cam-wrap'));
-
-/* ── WEBRTC ── */
-async function startWebRTC(){
-  if(!stream)return;
-  pc=new RTCPeerConnection({
-    iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]
-  });
-  stream.getTracks().forEach(t=>pc.addTrack(t,stream));
-  pc.onicecandidate=e=>{
-    if(e.candidate&&sid)
-      set(ref(rtdb,`sessions/${sid}/signals/${devId}`),{type:'ice-phone',candidate:e.candidate.toJSON(),to:'pc',from:devId});
-  };
-  pc.onconnectionstatechange=()=>{
-    if(pc.connectionState==='failed'){pc.restartIce();}
-  };
-  /* Écoute la réponse du PC */
-  onValue(ref(rtdb,`sessions/${sid}/signals/${devId}_ans`),async snap=>{
-    if(!snap.exists())return;const sig=snap.val();
-    if(sig.type==='answer'&&sig.to===devId){
-      try{await pc.setRemoteDescription({type:'answer',sdp:sig.sdp});}catch(e){}
-    }
-    if(sig.type==='ice-pc'&&sig.candidate){
-      try{await pc.addIceCandidate(new RTCIceCandidate(sig.candidate));}catch(e){}
-    }
-  });
-  const offer=await pc.createOffer();
-  await pc.setLocalDescription(offer);
-  await set(ref(rtdb,`sessions/${sid}/signals/${devId}`),{type:'offer',sdp:offer.sdp,to:'pc',from:devId});
-}
-
-/* ── ÉCOUTES MATCH ── */
-function listenMatch(){
-  let started=false;
-  onValue(ref(rtdb,`sessions/${sid}/startTrigger`),snap=>{
-    if(!snap.exists()||started)return;started=true;
-    const{triggeredAt}=snap.val();
-    const delay=Math.max(0,triggeredAt-(Date.now()+clockOffset));
-    setTimeout(()=>{
-      startRec();
-      document.getElementById('rec-pill').style.display='flex';
-      setCamSt('live','🔴 Enregistrement en cours');
-      initPose();resizeCvs();
-    },delay);
-  });
-  onValue(ref(rtdb,`sessions/${sid}/status`),snap=>{
-    if(!snap.exists())return;
-    const s=snap.val();
-    if(s==='finished'){stopUpload();document.getElementById('rec-pill').style.display='none';}
-    if(s==='paused')setCamSt('','⏸ Match en pause');
-    if(s==='active')setCamSt('live','🔴 Match en cours');
-  });
-}
-function listenScore(){
-  onValue(ref(rtdb,`sessions/${sid}/liveState`),snap=>{
-    if(!snap.exists())return;
-    const{scoreRed,scoreBlue,period,chrono}=snap.val();
-    document.getElementById('l-r').textContent=scoreRed??0;
-    document.getElementById('l-b').textContent=scoreBlue??0;
-    document.getElementById('l-p').textContent=`PÉRIODE ${period??1}/2`;
-    const m=Math.floor((chrono??180)/60),s=(chrono??180)%60;
-    document.getElementById('l-c').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-  });
-}
-function listenTTS(){
-  onValue(ref(rtdb,`sessions/${sid}/ttsCommand`),snap=>{
-    if(!snap.exists())return;
-    const{text,timestamp}=snap.val();
-    if(timestamp<=lastTTS||Date.now()-timestamp>5000)return;
-    lastTTS=timestamp;speak(text);showAnn(text);
-  });
-}
-
-/* ── ENREGISTREMENT ── */
-function startRec(){
-  if(!stream||recorder)return;
-  chunks=[];
-  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
-  recorder.ondataavailable=e=>{if(e.data?.size>0)chunks.push(e.data);};
-  recorder.start(1000);
-}
-async function stopUpload(){
-  if(!recorder||recorder.state==='inactive')return;
-  setCamSt('','Upload en cours…');
-  recorder.onstop=async()=>{
-    const blob=new Blob(chunks,{type:'video/webm'});
-    const path=`matches/${sid}/${myRole}_${devId}.webm`;
-    try{await uploadBytes(sRef(storage,path),blob);setCamSt('ok','✅ Vidéo uploadée');}
-    catch(e){setCamSt('err','⚠ Upload échoué : '+e.message);}
-  };
-  recorder.stop();
-}
-
-/* ── UI HELPERS ── */
-function setChip(live,lbl){
-  document.getElementById('schip').className='schip'+(live?' live':'');
-  document.getElementById('sdot').className='sdot'+(live?' live':'');
-  document.getElementById('stxt').textContent=lbl;
-}
-function setSt(t,lbl){const e=document.getElementById('jst');e.className='sb'+(t?' '+t:'');e.textContent=lbl;}
-function setCamSt(t,lbl){const e=document.getElementById('cam-st');e.className='sb'+(t?' '+t:'');e.textContent=lbl;}
-function updateRoleChip(r){document.getElementById('role-lbl').textContent=ROLE_LABELS[r]||r;}
-function goToCamPage(){
-  document.getElementById('pg-conn').classList.remove('show');
-  document.getElementById('pg-cam').classList.add('show');
-}
-function speak(t){
-  if(!window.speechSynthesis)return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.1;
-  const v=speechSynthesis.getVoices();
-  const best=v.find(x=>x.lang.startsWith('fr')&&x.name.includes('Thomas'))||v.find(x=>x.lang.startsWith('fr'));
-  if(best)u.voice=best;
-  speechSynthesis.speak(u);
-}
-function showAnn(t){
-  const e=document.getElementById('cam-ann');
-  e.textContent=t;e.style.display='block';
-  clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500);
-}
 </script>
 </body>
 </html>

@@ -567,81 +567,134 @@ function renderPhones(raw){
 }
 
 // ════════════════════════════════════════════════════════════
-//  WEBRTC — Le téléphone est "caller", le PC est "callee"
-//  Signal via RTDB : sessions/{sid}/webrtc/{deviceId}/{direction}
+//  WEBRTC (PC = callee)
+//  Path RTDB : sessions/{sid}/webrtc/{devId}/
+//    offer      → JSON string envoyé par le téléphone
+//    role       → string 'camera_X'
+//    answer     → JSON string envoyé par le PC
+//    phone_ice/ → ICE candidates du téléphone (enfants push)
+//    pc_ice/    → ICE candidates du PC (enfants push)
 // ════════════════════════════════════════════════════════════
+const ICE_CFG={iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+]};
+
 function subscribeWebRTC(){
   if(!sessionId) return;
-  // Écoute les nouvelles offres WebRTC envoyées par les téléphones
+  // Écoute chaque nœud device sous /webrtc/
+  // 'child_added' fire pour chaque deviceId existant ET les nouveaux
   rtdb.ref('sessions/'+sessionId+'/webrtc').on('child_added', snap=>{
-    const deviceId=snap.key;
-    const data=snap.val();
-    if(data.offer && !peers[deviceId]){
-      acceptWebRTC(deviceId, data.offer, data.role||'camera_1');
+    const devId = snap.key;
+    const data  = snap.val();
+    // data.offer est la string JSON de l'offre
+    if(data && data.offer && !peers[devId]){
+      handleOffer(devId, data.offer, data.role||'camera_1');
     }
   });
+  // Écoute aussi les mises à jour (nouvelle offre après reconnexion)
   rtdb.ref('sessions/'+sessionId+'/webrtc').on('child_changed', snap=>{
-    const deviceId=snap.key;
-    const data=snap.val();
-    if(data.offer && !peers[deviceId]){
-      acceptWebRTC(deviceId, data.offer, data.role||'camera_1');
+    const devId = snap.key;
+    const data  = snap.val();
+    if(data && data.offer){
+      // Si la connexion existante est fermée/échouée → on en crée une nouvelle
+      const existing=peers[devId];
+      if(!existing||existing.connectionState==='failed'||existing.connectionState==='closed'){
+        delete peers[devId];
+        handleOffer(devId, data.offer, data.role||'camera_1');
+      }
     }
   });
 }
 
-async function acceptWebRTC(deviceId, offer, role){
-  const pc=new RTCPeerConnection({
-    iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]
-  });
-  peers[deviceId]=pc;
+async function handleOffer(devId, offerJson, role){
+  console.log('[WebRTC] offer from', devId, role);
+  const pc = new RTCPeerConnection(ICE_CFG);
+  peers[devId] = pc;
+  const iceQueue = []; // ICE du téléphone reçus avant setRemoteDescription
 
-  // Réception du flux vidéo
-  pc.ontrack=e=>{
-    const stream=e.streams[0];
-    const roleNum=parseInt(role.replace('camera_',''))-1;
-    const cellId=Math.max(0,Math.min(3,roleNum));
-    const cell=document.getElementById('cell-'+cellId);
+  // ── Réception du flux ─────────────────────────────────
+  pc.ontrack = e => {
+    console.log('[WebRTC] ontrack fired', e.streams.length, 'streams');
+    const s = e.streams[0]; if(!s) return;
+    const num  = parseInt((role||'camera_1').replace('camera_',''),10);
+    const idx  = Math.max(0,Math.min(3, isNaN(num)?0:num-1));
+    const cell = document.getElementById('cell-'+idx);
     if(!cell) return;
-    let vid=cell.querySelector('video');
-    if(!vid){
-      cell.innerHTML='';
-      vid=document.createElement('video');
-      vid.autoplay=true; vid.playsInline=true; vid.muted=true;
-      vid.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
-      cell.appendChild(vid);
-      const badge=document.createElement('div');
-      badge.className='vbadge';
-      badge.innerHTML='● '+role.replace('_',' ')+'<span class="dot">●</span>';
-      cell.appendChild(badge);
-    }
-    vid.srcObject=stream;
+
+    // Supprime le placeholder, insère la video
+    cell.innerHTML = '';
+    const vid = document.createElement('video');
+    vid.autoplay=true; vid.playsInline=true; vid.muted=true;
+    vid.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+    vid.srcObject = s;
+    cell.appendChild(vid);
+    vid.play().catch(()=>{});
+
+    // Badge
+    const badge=document.createElement('div');
+    badge.className='vbadge';
+    badge.innerHTML=role.replace('_',' ')+'<span class="dot"> ●</span>';
+    cell.appendChild(badge);
     cell.classList.add('conn');
-    toast('📹 Caméra connectée — '+role.replace('_',' '),'s');
-    addEvt('s','Caméra '+role+' connectée');
+
+    toast('📹 '+role.replace('_',' ')+' connectée','s');
+    addEvt('s','Caméra '+role+' — flux reçu');
   };
 
-  // ICE candidates → RTDB
-  const iceBuf=[];
-  pc.onicecandidate=e=>{
-    if(e.candidate){
-      rtdb.ref('sessions/'+sessionId+'/webrtc/'+deviceId+'/pc_candidates').push(
-        JSON.stringify(e.candidate)
-      );
+  // ── ICE du PC → RTDB ──────────────────────────────────
+  pc.onicecandidate = async e => {
+    if(!e.candidate) return;
+    await rtdb.ref('sessions/'+sessionId+'/webrtc/'+devId+'/pc_ice')
+      .push(JSON.stringify(e.candidate.toJSON()))
+      .catch(()=>{});
+  };
+
+  pc.oniceconnectionstatechange = () => {
+    console.log('[ICE-PC]', pc.iceConnectionState);
+  };
+  pc.onconnectionstatechange = () => {
+    console.log('[PC conn]', pc.connectionState);
+    if(pc.connectionState==='failed'||pc.connectionState==='closed'){
+      delete peers[devId];
     }
   };
 
-  // Écoute les ICE candidates du téléphone
-  rtdb.ref('sessions/'+sessionId+'/webrtc/'+deviceId+'/phone_candidates')
-    .on('child_added',snap=>{
-      try{pc.addIceCandidate(new RTCIceCandidate(JSON.parse(snap.val())));}catch(e){}
-    });
+  // ── Écoute ICE du téléphone en avance ─────────────────
+  // On collecte dans iceQueue, on videra après setRemoteDescription
+  rtdb.ref('sessions/'+sessionId+'/webrtc/'+devId+'/phone_ice').on('child_added', snap=>{
+    if(!snap.val()) return;
+    const c = new RTCIceCandidate(JSON.parse(snap.val()));
+    if(pc.remoteDescription){
+      pc.addIceCandidate(c).catch(()=>{});
+    } else {
+      iceQueue.push(c);
+    }
+  });
 
-  await pc.setRemoteDescription(new RTCSessionDescription(offer));
-  const answer=await pc.createAnswer();
+  // ── setRemoteDescription avec l'offre ─────────────────
+  try{
+    const offerObj = JSON.parse(offerJson); // ← parse ici, pas avant
+    await pc.setRemoteDescription(new RTCSessionDescription(offerObj));
+  } catch(e){
+    console.error('[WebRTC] setRemoteDescription failed:',e);
+    delete peers[devId]; return;
+  }
+
+  // Vide la queue ICE
+  for(const c of iceQueue){
+    await pc.addIceCandidate(c).catch(()=>{});
+  }
+
+  // ── Crée l'answer ──────────────────────────────────────
+  const answer = await pc.createAnswer();
   await pc.setLocalDescription(answer);
-  await rtdb.ref('sessions/'+sessionId+'/webrtc/'+deviceId+'/answer').set(
-    JSON.stringify({type:answer.type,sdp:answer.sdp})
-  );
+
+  // Envoie l'answer au téléphone
+  await rtdb.ref('sessions/'+sessionId+'/webrtc/'+devId+'/answer')
+    .set(JSON.stringify({type:answer.type,sdp:answer.sdp}));
+
+  console.log('[WebRTC] answer sent to', devId);
 }
 
 // ════════════════════════════════════════════════════════════

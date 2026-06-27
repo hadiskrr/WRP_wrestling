@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "sessions": {
+      "$sessionId": {
+        ".read": true,
+        ".write": true,
+        "webrtc": {
+          "$deviceId": {
+            ".read": true,
+            ".write": true
+          }
+        },
+        "phones": {
+          "$deviceId": {
+            ".read": true,
+            ".write": true
+          }
+        },
+        "ttsCommand": {
+          ".read": true,
+          ".write": true
+        },
+        "status": {
+          ".read": true,
+          ".write": true
+        },
+        "startTrigger": {
+          ".read": true,
+          ".write": true
+        }
+      }
+    },
+    "matches": {
+      "$matchId": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}

@@ -5,41 +5,218 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>WRP — Dashboard Arbitre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<!-- QR Code library (légère, vanilla JS) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════════════════
+   WRP v2 — Design System Glassmorphism Dark Premium
+   ═══════════════════════════════════════════════════════ */
+:root {
+  --bg-base:      #0b0c12;
+  --glass-dark:   rgba(15,16,28,0.80);
+  --glass-mid:    rgba(20,22,38,0.65);
+  --glass-light:  rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.10);
+  --red:          #f04e37;
+  --red-dim:      rgba(240,78,55,0.18);
+  --blue:         #3d8ef0;
+  --blue-dim:     rgba(61,142,240,0.18);
+  --violet:       #8b7cf8;
+  --violet-dim:   rgba(139,124,248,0.15);
+  --green:        #34d399;
+  --yellow:       #fbbf24;
+  --text:         #f0f0f6;
+  --text-dim:     #9898b0;
+  --text-muted:   #505068;
+  --radius-xl:    22px;
+  --radius-lg:    16px;
+  --radius-md:    11px;
+  --radius-pill:  999px;
+  --blur:         blur(28px) saturate(180%);
+  --shadow:       0 8px 40px rgba(0,0,0,0.50), 0 1px 0 rgba(255,255,255,0.06) inset;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg-base);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* Ambient glow */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 45% at 18% 12%, rgba(240,78,55,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 40% at 82% 88%, rgba(61,142,240,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 35% at 50% 50%, rgba(139,124,248,.04) 0%,transparent 60%)}
+
+/* ── TOPBAR ── */
+.topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;
+  padding:13px 24px;background:rgba(11,12,18,.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--glass-border)}
+.topbar-logo{font-size:20px;font-weight:900;font-style:italic;letter-spacing:-1px;color:var(--text)}
+.topbar-sub{font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-muted);margin-left:10px}
+.disc-group{display:flex;gap:3px;padding:4px;background:var(--glass-light);border:1px solid var(--glass-border);border-radius:var(--radius-pill)}
+.disc-btn{padding:6px 18px;border-radius:var(--radius-pill);border:none;cursor:pointer;font-family:'Inter',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.3px;transition:all .22s;background:transparent;color:var(--text-muted)}
+.disc-btn.active{background:var(--glass-dark);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.disc-btn:hover:not(.active){color:var(--text-dim)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.btn-new-session{padding:7px 16px;border-radius:var(--radius-pill);border:1px solid rgba(139,124,248,.30);
+  background:var(--violet-dim);color:var(--violet);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-new-session:hover{background:rgba(139,124,248,.25);box-shadow:0 0 20px rgba(139,124,248,.20)}
+
+/* ── SCOREBOARD ── */
+.scoreboard{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:0;padding:18px 24px 14px}
+.score-panel{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 20px 14px;
+  border-radius:var(--radius-xl);position:relative;transition:box-shadow .4s}
+.score-panel.red{background:var(--red-dim);border:1px solid rgba(240,78,55,.22);margin-right:-8px}
+.score-panel.blue{background:var(--blue-dim);border:1px solid rgba(61,142,240,.22);margin-left:-8px}
+.score-panel.leading-red{box-shadow:0 0 40px rgba(240,78,55,.22)}
+.score-panel.leading-blue{box-shadow:0 0 40px rgba(61,142,240,.22)}
+.score-label{font-size:10px;font-weight:800;letter-spacing:3.5px;text-transform:uppercase}
+.score-label.red{color:var(--red)}.score-label.blue{color:var(--blue)}
+.score-number{font-size:96px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-4px}
+.score-number.red{color:var(--red)}.score-number.blue{color:var(--blue)}
+.score-fouls{font-size:11px;color:var(--text-muted);margin-top:4px}
+.score-fouls span{color:var(--yellow);font-weight:700}
+.chrono-block{text-align:center;padding:0 32px;z-index:2}
+.chrono{font-size:58px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-2px;color:var(--text);transition:color .4s;white-space:nowrap}
+.chrono.urgent{color:var(--red)}.chrono.paused{color:var(--text-muted)}
+.period-pip{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:7px}
+.pip{width:7px;height:7px;border-radius:50%;background:var(--text-muted);transition:all .3s}
+.pip.active{background:var(--violet);box-shadow:0 0 8px var(--violet)}
+.winner-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 16px;border-radius:var(--radius-pill);
+  font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-top:8px;
+  animation:badge-in .4s cubic-bezier(.34,1.56,.64,1)}
+.winner-badge.red{background:var(--red-dim);color:var(--red);border:1px solid rgba(240,78,55,.3)}
+.winner-badge.blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(61,142,240,.3)}
+.winner-badge.draw{background:var(--violet-dim);color:var(--violet);border:1px solid rgba(139,124,248,.3)}
+@keyframes badge-in{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+
+/* ── LAYOUT ── */
+.main-content{position:relative;z-index:1;display:flex;gap:14px;padding:16px 20px 20px;flex:1}
+
+/* ── VIDEO MATRIX ── */
+.video-matrix{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;min-height:400px;max-height:54vh}
+.video-cell{background:var(--glass-mid);border:1px solid var(--glass-border);border-radius:var(--radius-lg);
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:border-color .3s}
+.video-cell.connected{border-color:rgba(139,124,248,.40);box-shadow:0 0 0 1px rgba(139,124,248,.15)}
+.video-cell video{width:100%;height:100%;object-fit:cover}
+.video-cell-placeholder{text-align:center;color:var(--text-muted)}
+.cam-icon{font-size:26px;margin-bottom:7px;opacity:.45}
+.cam-name{font-size:12px;font-weight:600;color:var(--text-muted)}
+.cam-wait{font-size:10px;margin-top:4px;color:var(--text-muted);opacity:.55}
+.video-badge{position:absolute;bottom:9px;left:9px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);
+  border-radius:var(--radius-pill);padding:3px 10px;font-size:11px;font-weight:600;border:1px solid var(--glass-border)}
+.video-badge .dot{color:var(--violet);margin-left:4px;animation:pulse 2s infinite}
+
+/* ── RIGHT PANEL ── */
+.right-panel{width:252px;flex-shrink:0;display:flex;flex-direction:column;gap:11px}
+.panel-card{background:var(--glass-dark);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--glass-border);border-radius:var(--radius-xl);padding:17px;box-shadow:var(--shadow)}
+.card-label{font-size:9px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:13px}
+
+/* ── QR CODE ── */
+.qr-wrapper{display:flex;flex-direction:column;align-items:center;gap:9px}
+.qr-box{width:148px;height:148px;background:#fff;border-radius:14px;padding:9px;box-shadow:0 4px 24px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qr-box canvas,.qr-box img{display:block;width:100%;height:100%}
+.qr-placeholder{font-size:11px;color:#9898b0;text-align:center;line-height:1.5;padding:8px}
+.qr-session-id{font-size:11px;color:var(--text-muted);font-family:'SF Mono','JetBrains Mono',monospace;letter-spacing:2px}
+.qr-hint{font-size:11px;color:var(--text-dim);text-align:center;line-height:1.5}
+.phone-list{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.phone-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:var(--radius-md);
+  background:var(--glass-light);border:1px solid transparent;font-size:11px}
+.phone-row.ok{border-color:rgba(139,124,248,.18);color:var(--violet)}
+.phone-row.off{color:var(--text-muted)}
+.phone-dot{width:6px;height:6px;border-radius:50%;background:var(--text-muted)}
+.phone-dot.live{background:var(--violet);box-shadow:0 0 6px var(--violet)}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;flex-direction:column;gap:7px}
+.btn{width:100%;padding:11px 14px;border-radius:var(--radius-pill);border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:700;transition:all .2s}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none!important}
+.btn-start{background:linear-gradient(135deg,#9d8ef7 0%,var(--violet) 100%);color:#fff;
+  box-shadow:0 4px 20px rgba(139,124,248,.35)}
+.btn-start:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 28px rgba(139,124,248,.45)}
+.btn-pause{background:var(--glass-light);color:var(--text);border:1px solid var(--glass-border)}
+.btn-pause:hover:not(:disabled){background:rgba(255,255,255,.10)}
+.btn-reset{background:transparent;color:var(--text-muted);border:1px solid var(--glass-border)}
+.btn-reset:hover{color:var(--text-dim)}
+
+/* ── SCORE BUTTONS ── */
+.score-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sbtn{padding:9px 4px;border-radius:var(--radius-md);border:1px solid transparent;cursor:pointer;
+  font-family:'Inter',sans-serif;font-weight:800;font-size:13px;transition:all .18s}
+.sbtn:hover{transform:scale(1.04)}.sbtn:active{transform:scale(.97)}
+.sbtn.r1{background:rgba(240,78,55,.10);color:var(--red);border-color:rgba(240,78,55,.15)}
+.sbtn.r2{background:rgba(240,78,55,.18);color:var(--red);border-color:rgba(240,78,55,.25)}
+.sbtn.r4{background:rgba(240,78,55,.28);color:var(--red);border-color:rgba(240,78,55,.35)}
+.sbtn.r5{background:rgba(240,78,55,.40);color:var(--red);border-color:rgba(240,78,55,.45)}
+.sbtn.b1{background:rgba(61,142,240,.10);color:var(--blue);border-color:rgba(61,142,240,.15)}
+.sbtn.b2{background:rgba(61,142,240,.18);color:var(--blue);border-color:rgba(61,142,240,.25)}
+.sbtn.b4{background:rgba(61,142,240,.28);color:var(--blue);border-color:rgba(61,142,240,.35)}
+.sbtn.b5{background:rgba(61,142,240,.40);color:var(--blue);border-color:rgba(61,142,240,.45)}
+
+/* ── EVENT LOG ── */
+.event-log{max-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.event-item{font-size:11px;padding:5px 10px;border-radius:8px;background:var(--glass-light);
+  display:flex;justify-content:space-between;align-items:center;border-left:3px solid transparent;
+  animation:slide-in .2s ease}
+@keyframes slide-in{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
+.event-item.red{border-left-color:var(--red)}
+.event-item.blue{border-left-color:var(--blue)}
+.event-item.foul{border-left-color:var(--yellow);color:var(--yellow)}
+.event-item.system{border-left-color:var(--violet);color:var(--violet)}
+.event-time{color:var(--text-muted);font-size:10px;flex-shrink:0;margin-left:6px}
+
+/* ── PASSIVITY ── */
+.passivity-wrap{margin-top:8px}
+.passivity-label{font-size:10px;color:var(--text-muted);display:flex;justify-content:space-between;margin-bottom:4px}
+.passivity-bar{height:4px;background:var(--glass-light);border-radius:var(--radius-pill);overflow:hidden}
+.passivity-fill{height:100%;background:linear-gradient(90deg,var(--yellow),#fb923c);border-radius:var(--radius-pill);transition:width 1s linear}
+
+/* ── TOASTS ── */
+.toast-area{position:fixed;top:68px;right:22px;z-index:999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:rgba(15,16,28,.92);backdrop-filter:blur(28px);border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);padding:11px 17px;font-size:13px;font-weight:600;box-shadow:var(--shadow);
+  animation:toast-in .3s cubic-bezier(.34,1.56,.64,1);min-width:210px}
+@keyframes toast-in{from{opacity:0;transform:translateX(18px) scale(.95)}to{opacity:1;transform:none}}
+.toast.score{border-left:3px solid var(--violet)}
+.toast.pin{border-left:3px solid var(--yellow)}
+.toast.foul{border-left:3px solid var(--red)}
+.toast.system{border-left:3px solid var(--green)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.10);border-radius:2px}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+</style>
 </head>
 <body>
-<div class="app-layout">
+<div style="position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column">
 
-  <!-- ── TOPBAR ─────────────────────────────────────────── -->
+  <!-- ── TOPBAR ── -->
   <header class="topbar">
-    <div class="topbar-brand">
+    <div style="display:flex;align-items:baseline;gap:0">
       <span class="topbar-logo">WRP</span>
       <span class="topbar-sub">Wrestling Referee Pro</span>
     </div>
-    <div class="disc-group" id="disc-group">
-      <button class="disc-btn active" data-disc="libre"   onclick="setDiscipline('libre')">Lutte Libre</button>
-      <button class="disc-btn"        data-disc="greco"   onclick="setDiscipline('greco')">Gréco-Romaine</button>
-      <button class="disc-btn"        data-disc="feminin" onclick="setDiscipline('feminin')">Féminine</button>
+    <div class="disc-group">
+      <button class="disc-btn active" id="d-libre"   onclick="setDisc('libre')">Lutte Libre</button>
+      <button class="disc-btn"        id="d-greco"   onclick="setDisc('greco')">Gréco-Romaine</button>
+      <button class="disc-btn"        id="d-feminin" onclick="setDisc('feminin')">Féminine</button>
     </div>
     <div class="topbar-right">
-      <div id="session-indicator" style="font-size:11px;color:var(--text-muted);">Aucune session</div>
-      <button class="disc-btn" onclick="newSession()" style="background:var(--violet-dim);color:var(--violet);border:1px solid rgba(139,124,248,.25);">
-        + Nouvelle session
-      </button>
+      <span id="session-indicator" style="font-size:11px;color:var(--text-muted)">Aucune session</span>
+      <button class="btn-new-session" onclick="newSession()">+ Nouvelle session</button>
     </div>
   </header>
 
-  <!-- ── SCOREBOARD ─────────────────────────────────────── -->
+  <!-- ── SCOREBOARD ── -->
   <section class="scoreboard">
     <div class="score-panel red" id="panel-red">
       <div class="score-label red">ROUGE</div>
       <div class="score-number red" id="score-red">0</div>
-      <div class="score-fouls" id="fouls-red">Fautes : <span>0</span></div>
+      <div class="score-fouls">Fautes : <span id="f-red">0</span></div>
     </div>
-
     <div class="chrono-block">
       <div class="chrono" id="chrono">3:00</div>
       <div class="period-pip">
@@ -48,80 +225,49 @@
       </div>
       <div id="winner-area"></div>
     </div>
-
     <div class="score-panel blue" id="panel-blue">
       <div class="score-label blue">BLEU</div>
       <div class="score-number blue" id="score-blue">0</div>
-      <div class="score-fouls" id="fouls-blue">Fautes : <span>0</span></div>
+      <div class="score-fouls">Fautes : <span id="f-blue">0</span></div>
     </div>
   </section>
 
-  <!-- ── MAIN CONTENT ───────────────────────────────────── -->
+  <!-- ── MAIN ── -->
   <main class="main-content">
 
-    <!-- ── VIDEO MATRIX ────────────────────────────────── -->
-    <div class="video-matrix" id="video-matrix">
-      <div class="video-cell" id="cell-0">
-        <div class="video-cell-placeholder">
-          <div class="cam-icon">📹</div>
-          <div class="cam-name">Caméra 1 — Vue Face</div>
-          <div class="cam-wait">En attente de connexion…</div>
-        </div>
-      </div>
-      <div class="video-cell" id="cell-1">
-        <div class="video-cell-placeholder">
-          <div class="cam-icon">📹</div>
-          <div class="cam-name">Caméra 2 — Vue Côté</div>
-          <div class="cam-wait">En attente de connexion…</div>
-        </div>
-      </div>
-      <div class="video-cell" id="cell-2">
-        <div class="video-cell-placeholder">
-          <div class="cam-icon">📹</div>
-          <div class="cam-name">Caméra 3 — Vue Dessus</div>
-          <div class="cam-wait">En attente de connexion…</div>
-        </div>
-      </div>
-      <div class="video-cell" id="cell-3">
-        <div class="video-cell-placeholder">
-          <div class="cam-icon">📹</div>
-          <div class="cam-name">Caméra 4 — Vue Arrière</div>
-          <div class="cam-wait">En attente de connexion…</div>
-        </div>
-      </div>
+    <!-- Grille caméras -->
+    <div class="video-matrix">
+      <div class="video-cell" id="cell-0"><div class="video-cell-placeholder"><div class="cam-icon">📹</div><div class="cam-name">Caméra 1 — Face</div><div class="cam-wait">En attente…</div></div></div>
+      <div class="video-cell" id="cell-1"><div class="video-cell-placeholder"><div class="cam-icon">📹</div><div class="cam-name">Caméra 2 — Côté</div><div class="cam-wait">En attente…</div></div></div>
+      <div class="video-cell" id="cell-2"><div class="video-cell-placeholder"><div class="cam-icon">📹</div><div class="cam-name">Caméra 3 — Dessus</div><div class="cam-wait">En attente…</div></div></div>
+      <div class="video-cell" id="cell-3"><div class="video-cell-placeholder"><div class="cam-icon">📹</div><div class="cam-name">Caméra 4 — Arrière</div><div class="cam-wait">En attente…</div></div></div>
     </div>
 
-    <!-- ── RIGHT PANEL ──────────────────────────────────── -->
+    <!-- Panneau droit -->
     <aside class="right-panel">
 
       <!-- QR Code -->
       <div class="panel-card">
         <div class="card-label">Connexion Caméras</div>
         <div class="qr-wrapper">
-          <div class="qr-canvas-wrap" id="qr-container">
-            <div style="width:124px;height:124px;display:flex;align-items:center;justify-content:center;color:#9898b0;font-size:12px;text-align:center;">
-              Créez une session pour générer le QR Code
-            </div>
+          <div class="qr-box" id="qr-box">
+            <div class="qr-placeholder">Créez une session pour afficher le QR Code</div>
           </div>
-          <div class="qr-session-id" id="qr-session-id">—</div>
-          <div class="qr-hint">Scannez avec l'appareil photo du téléphone.<br>Aucune app requise.</div>
+          <div class="qr-session-id" id="qr-sid">—</div>
+          <div class="qr-hint">Scannez avec l'appareil photo.<br>Zéro compte requis.</div>
         </div>
-        <!-- Téléphones connectés -->
-        <div class="phone-list" id="phone-list" style="margin-top:14px;">
-          <div class="phone-row off">
-            <span>📱 En attente…</span>
-            <div class="phone-dot"></div>
-          </div>
+        <div class="phone-list" id="phone-list">
+          <div class="phone-row off"><span>📱 En attente de caméras…</span><div class="phone-dot"></div></div>
         </div>
       </div>
 
-      <!-- Contrôles match -->
+      <!-- Contrôles -->
       <div class="panel-card">
         <div class="card-label">Contrôle du Match</div>
         <div class="btn-row">
           <button class="btn btn-start" id="btn-start" onclick="startMatch()" disabled>▶ Démarrer</button>
           <button class="btn btn-pause" id="btn-pause" onclick="pauseMatch()" disabled>⏸ Pause</button>
-          <button class="btn btn-reset" id="btn-reset" onclick="resetMatch()">↺ Réinitialiser</button>
+          <button class="btn btn-reset" onclick="resetMatch()">↺ Réinitialiser</button>
         </div>
       </div>
 
@@ -129,285 +275,430 @@
       <div class="panel-card">
         <div class="card-label">Score Manuel</div>
         <div class="score-btns">
-          <button class="sbtn r1" onclick="manualScore('red',1,'technique')">🔴 +1</button>
-          <button class="sbtn b1" onclick="manualScore('blue',1,'technique')">🔵 +1</button>
-          <button class="sbtn r2" onclick="manualScore('red',2,'technique')">🔴 +2</button>
-          <button class="sbtn b2" onclick="manualScore('blue',2,'technique')">🔵 +2</button>
-          <button class="sbtn r4" onclick="manualScore('red',4,'grand_tech')">🔴 +4</button>
-          <button class="sbtn b4" onclick="manualScore('blue',4,'grand_tech')">🔵 +4</button>
-          <button class="sbtn r5" onclick="manualScore('red',5,'technique')">🔴 +5</button>
-          <button class="sbtn b5" onclick="manualScore('blue',5,'technique')">🔵 +5</button>
+          <button class="sbtn r1" onclick="addScore('red',1,'technique')">🔴 +1</button>
+          <button class="sbtn b1" onclick="addScore('blue',1,'technique')">🔵 +1</button>
+          <button class="sbtn r2" onclick="addScore('red',2,'technique')">🔴 +2</button>
+          <button class="sbtn b2" onclick="addScore('blue',2,'technique')">🔵 +2</button>
+          <button class="sbtn r4" onclick="addScore('red',4,'grand_tech')">🔴 +4</button>
+          <button class="sbtn b4" onclick="addScore('blue',4,'grand_tech')">🔵 +4</button>
+          <button class="sbtn r5" onclick="addScore('red',5,'technique')">🔴 +5</button>
+          <button class="sbtn b5" onclick="addScore('blue',5,'technique')">🔵 +5</button>
         </div>
-        <!-- Tombé / Fautes -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
-          <button class="sbtn" style="background:rgba(251,191,36,.12);color:var(--yellow);border:1px solid rgba(251,191,36,.20);font-size:12px;"
-            onclick="applyPin('red')">🏅 Tombé Rouge</button>
-          <button class="sbtn" style="background:rgba(251,191,36,.12);color:var(--yellow);border:1px solid rgba(251,191,36,.20);font-size:12px;"
-            onclick="applyPin('blue')">🏅 Tombé Bleu</button>
-          <button class="sbtn" style="background:rgba(240,78,55,.08);color:var(--red);border:1px solid rgba(240,78,55,.15);font-size:11px;"
-            onclick="applyFoul('red')">⚠ Faute Rouge</button>
-          <button class="sbtn" style="background:rgba(61,142,240,.08);color:var(--blue);border:1px solid rgba(61,142,240,.15);font-size:11px;"
-            onclick="applyFoul('blue')">⚠ Faute Bleu</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px">
+          <button class="sbtn" style="background:rgba(251,191,36,.12);color:var(--yellow);border:1px solid rgba(251,191,36,.20);font-size:11px" onclick="applyPin('red')">🏅 Tombé Rouge</button>
+          <button class="sbtn" style="background:rgba(251,191,36,.12);color:var(--yellow);border:1px solid rgba(251,191,36,.20);font-size:11px" onclick="applyPin('blue')">🏅 Tombé Bleu</button>
+          <button class="sbtn" style="background:rgba(240,78,55,.08);color:var(--red);border:1px solid rgba(240,78,55,.15);font-size:11px" onclick="applyFoul('red')">⚠ Faute Rouge</button>
+          <button class="sbtn" style="background:rgba(61,142,240,.08);color:var(--blue);border:1px solid rgba(61,142,240,.15);font-size:11px" onclick="applyFoul('blue')">⚠ Faute Bleu</button>
         </div>
-        <!-- Barre passivité -->
-        <div class="passivity-wrap" id="passivity-wrap" style="display:none;">
-          <div class="passivity-label">
-            <span>Passivité</span>
-            <span id="passivity-label-ath">—</span>
-          </div>
-          <div class="passivity-bar">
-            <div class="passivity-fill" id="passivity-fill" style="width:0%"></div>
-          </div>
+        <div id="passivity-wrap" style="display:none;margin-top:8px">
+          <div class="passivity-label"><span>Passivité</span><span id="passivity-ath">—</span></div>
+          <div class="passivity-bar"><div class="passivity-fill" id="passivity-fill" style="width:0%"></div></div>
         </div>
       </div>
 
-      <!-- Log événements -->
+      <!-- Log -->
       <div class="panel-card">
         <div class="card-label">Événements</div>
         <div class="event-log" id="event-log">
-          <div class="event-item system">
-            <span>Système prêt</span>
-            <span class="event-time">–</span>
-          </div>
+          <div class="event-item system"><span>Système prêt</span><span class="event-time">–</span></div>
         </div>
       </div>
 
     </aside>
   </main>
-
 </div>
 
-<!-- Toast area -->
 <div class="toast-area" id="toast-area"></div>
 
-<!-- ── SCRIPTS ──────────────────────────────────────────── -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-import { createSession, listenForPhones, broadcastStart, broadcastPause, broadcastStop, getStreamUrl } from "./session.js";
-import { WRPMatch } from "./match.js";
-import { startTTSListener } from "./tts.js";
+<!-- QR Code lib — chargée en script classique AVANT le module -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<!-- Firebase CDN compat (pas de module pour éviter les conflits) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  WRP v2 — Script principal (vanilla, sans modules)
+//  Toutes les fonctions sont globales → accessibles par onclick
+// ════════════════════════════════════════════════════════
 
 // ── Firebase init ────────────────────────────────────────
-const FB = {
-  apiKey: "AIzaSyCOKKMlKBWpb46zKv5rmMsYWgkMaD9MLmg",
-  authDomain: "wrpv-adae0.firebaseapp.com",
-  databaseURL: "https://wrpv-adae0-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "wrpv-adae0",
-  storageBucket: "wrpv-adae0.firebasestorage.app",
+const FB_CFG = {
+  apiKey:            "AIzaSyCOKKMlKBWpb46zKv5rmMsYWgkMaD9MLmg",
+  authDomain:        "wrpv-adae0.firebaseapp.com",
+  databaseURL:       "https://wrpv-adae0-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:         "wrpv-adae0",
+  storageBucket:     "wrpv-adae0.firebasestorage.app",
   messagingSenderId: "134828120935",
-  appId: "1:134828120935:web:5182a34a497e38a819adc2"
+  appId:             "1:134828120935:web:5182a34a497e38a819adc2"
 };
-const app  = initializeApp(FB);
-const auth = getAuth(app);
-const rtdb = getDatabase(app);
-
-// Auth guard
-onAuthStateChanged(auth, u => {
-  if (!u) location.href = "login.html";
-});
+firebase.initializeApp(FB_CFG);
+const auth = firebase.auth();
+const db   = firebase.firestore();
+const rtdb = firebase.database();
 
 // ── État global ──────────────────────────────────────────
-let match        = null;
-let sessionId    = null;
-let discipline   = "libre";
-let unsubPhones  = null;
-let stopTTS      = null;
+let sessionId   = null;
+let matchId     = null;
+let discipline  = "libre";
+let scoreRed    = 0, scoreBlue  = 0;
+let foulsRed    = 0, foulsBlue  = 0;
+let period      = 1;
+let chrono      = 180;  // 3 min en secondes
+let running     = false;
+let matchOver   = false;
+let chronoTimer = null;
+let phoneUnsub  = null;
+let ttsUnsub    = null;
+const events    = [];
 
-// ── Discipline ───────────────────────────────────────────
-window.setDiscipline = (disc) => {
-  discipline = disc;
-  document.querySelectorAll(".disc-btn[data-disc]").forEach(b => {
-    b.classList.toggle("active", b.dataset.disc === disc);
+const APP_URL = window.location.origin + window.location.pathname.replace('index.html','');
+
+// ── Auth guard ────────────────────────────────────────────
+// Désactivé pour tests locaux — décommente en production :
+// auth.onAuthStateChanged(u => { if (!u) location.href = 'login.html'; });
+
+// ── Discipline ────────────────────────────────────────────
+function setDisc(d) {
+  discipline = d;
+  ['libre','greco','feminin'].forEach(x => {
+    document.getElementById('d-'+x).classList.toggle('active', x === d);
   });
-};
+}
 
-// ── Nouvelle session ─────────────────────────────────────
-window.newSession = async () => {
+// ════════════════════════════════════════════════════════
+//  SESSION — QR CODE
+// ════════════════════════════════════════════════════════
+function genSessionId() {
+  const arr = new Uint8Array(6);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, b => b.toString(36).padStart(2,'0')).join('').toUpperCase().slice(0,8);
+}
+
+async function newSession() {
   try {
-    const result = await createSession(discipline, 3);
-    sessionId    = result.sessionId;
-    const url    = result.streamUrl;
+    sessionId = genSessionId();
+    const streamUrl = APP_URL + 'phone.html?session=' + sessionId;
 
-    // Indicateur topbar
-    document.getElementById("session-indicator").textContent = `Session ${sessionId}`;
+    // Sauvegarde RTDB
+    await rtdb.ref('sessions/' + sessionId).set({
+      sessionId, discipline, status: 'waiting',
+      createdAt: firebase.database.ServerValue.TIMESTAMP,
+      phones: {}
+    });
 
-    // Génère QR Code
-    const container = document.getElementById("qr-container");
-    container.innerHTML = "";
-    new QRCode(container, {
-      text:       url,
-      width:      124,
-      height:     124,
-      colorDark:  "#000000",
-      colorLight: "#ffffff",
+    // Affichage indicateur
+    document.getElementById('session-indicator').textContent = 'Session ' + sessionId;
+    document.getElementById('qr-sid').textContent = sessionId;
+
+    // ── Génération QR Code ──────────────────────────────
+    const box = document.getElementById('qr-box');
+    box.innerHTML = ''; // vide le placeholder
+    new QRCode(box, {
+      text:         streamUrl,
+      width:        130,
+      height:       130,
+      colorDark:    '#000000',
+      colorLight:   '#ffffff',
       correctLevel: QRCode.CorrectLevel.M
     });
-    document.getElementById("qr-session-id").textContent = sessionId;
 
-    // Écoute les téléphones
-    if (unsubPhones) unsubPhones();
-    unsubPhones = listenForPhones(sessionId, updatePhoneList);
+    // Crée un match Firestore
+    const matchRef = await db.collection('matches').add({
+      sessionId, discipline,
+      redAthleteName: 'Athlète Rouge',
+      blueAthleteName: 'Athlète Bleu',
+      scoreRed: 0, scoreBlue: 0,
+      foulsRed: 0, foulsBlue: 0,
+      result: 'pending',
+      startedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    matchId = matchRef.id;
 
-    // Active le bouton démarrer
-    document.getElementById("btn-start").disabled = false;
+    // Écoute téléphones connectés
+    if (phoneUnsub) phoneUnsub();
+    phoneUnsub = rtdb.ref('sessions/' + sessionId + '/phones').on('value', snap => {
+      renderPhones(snap.val() || {});
+    });
 
-    // TTS
-    if (stopTTS) stopTTS();
-    stopTTS = startTTSListener(sessionId);
+    // Écoute TTS
+    if (ttsUnsub) ttsUnsub();
+    ttsUnsub = startTTSListener(sessionId);
 
-    // Crée un match dans Firestore
-    const matchId = await WRPMatch.createInFirestore(sessionId, discipline, "Athlète Rouge", "Athlète Bleu");
-    match = new WRPMatch(matchId, sessionId, discipline);
-    match.onUpdate = renderState;
+    document.getElementById('btn-start').disabled = false;
+    addEvent('system', 'Session créée · ' + discipline);
+    toast('Session créée — Scannez le QR Code 📱', 'system');
 
-    addEvent("system", `Session créée · ${discipline}`);
-    toast("Session créée — Scannez le QR Code", "system");
-  } catch (err) {
-    console.error(err);
-    toast("Erreur lors de la création de session", "foul");
-  }
-};
-
-// ── Contrôles match ──────────────────────────────────────
-window.startMatch = async () => {
-  if (!match) return;
-  await broadcastStart(sessionId);
-  match.start();
-  document.getElementById("btn-start").disabled = true;
-  document.getElementById("btn-pause").disabled = false;
-  addEvent("system", "Match démarré");
-};
-
-window.pauseMatch = async () => {
-  if (!match) return;
-  match.pause();
-  await broadcastPause(sessionId);
-  document.getElementById("btn-start").disabled = false;
-  document.getElementById("btn-pause").disabled = true;
-  addEvent("system", "Match en pause");
-};
-
-window.resetMatch = async () => {
-  if (!match) return;
-  await match.reset();
-  document.getElementById("btn-start").disabled = false;
-  document.getElementById("btn-pause").disabled = true;
-  document.getElementById("winner-area").innerHTML = "";
-  document.getElementById("passivity-wrap").style.display = "none";
-  addEvent("system", "Match réinitialisé");
-};
-
-// ── Score manuel ─────────────────────────────────────────
-window.manualScore = async (athlete, points, technique) => {
-  if (!match || match.over) return;
-  await match.addScore(athlete, points, technique, 1.0);
-  const label = athlete === "red" ? "Rouge" : "Bleu";
-  addEvent(athlete, `+${points} pts · ${label} · ${technique}`);
-  toast(`+${points} point${points > 1 ? "s" : ""} — ${label}`, "score");
-};
-
-window.applyPin = async (athlete) => {
-  if (!match || match.over) return;
-  await match.applyPin(athlete);
-  const label = athlete === "red" ? "Rouge" : "Bleu";
-  addEvent("pin", `Tombé — Victoire ${label}`);
-  toast(`🏅 Tombé — Victoire ${label} !`, "pin");
-};
-
-window.applyFoul = async (athlete) => {
-  if (!match || match.over) return;
-  await match.applyFoul(athlete, "infraction");
-  const label = athlete === "red" ? "Rouge" : "Bleu";
-  addEvent("foul", `Faute — ${label}`);
-  toast(`⚠ Faute signalée — ${label}`, "foul");
-};
-
-// ── Rendu état ───────────────────────────────────────────
-function renderState(state) {
-  document.getElementById("score-red").textContent  = state.scoreRed;
-  document.getElementById("score-blue").textContent = state.scoreBlue;
-  document.getElementById("fouls-red").innerHTML    = `Fautes : <span>${state.foulsRed}</span>`;
-  document.getElementById("fouls-blue").innerHTML   = `Fautes : <span>${state.foulsBlue}</span>`;
-
-  // Chrono
-  const m = Math.floor(state.chrono / 60).toString().padStart(1, "0");
-  const s = (state.chrono % 60).toString().padStart(2, "0");
-  const chronoEl = document.getElementById("chrono");
-  chronoEl.textContent = `${m}:${s}`;
-  chronoEl.className = "chrono" +
-    (state.chrono <= 30 && state.running ? " urgent" : "") +
-    (!state.running && !state.over       ? " paused"  : "");
-
-  // Période
-  document.getElementById("pip-1").className = "pip" + (state.period >= 1 ? " active" : "");
-  document.getElementById("pip-2").className = "pip" + (state.period >= 2 ? " active" : "");
-
-  // Leading glow
-  const panelR = document.getElementById("panel-red");
-  const panelB = document.getElementById("panel-blue");
-  panelR.classList.toggle("leading-red",  state.scoreRed  > state.scoreBlue);
-  panelB.classList.toggle("leading-blue", state.scoreBlue > state.scoreRed);
-
-  // Winner badge
-  if (state.over && state.winner) {
-    const wLabel = state.winner === "red" ? "Victoire Rouge 🏅" : state.winner === "blue" ? "Victoire Bleu 🏅" : "Égalité";
-    const wClass = state.winner === "red" ? "red" : state.winner === "blue" ? "blue" : "red";
-    document.getElementById("winner-area").innerHTML =
-      `<div class="winner-badge ${wClass}">${wLabel}</div>`;
-    document.getElementById("btn-start").disabled = true;
-    document.getElementById("btn-pause").disabled = true;
+  } catch(e) {
+    console.error('newSession error:', e);
+    toast('Erreur : ' + e.message, 'foul');
   }
 }
 
-// ── Téléphones connectés ─────────────────────────────────
-function updatePhoneList(phones) {
-  const list = document.getElementById("phone-list");
+// ── Téléphones ────────────────────────────────────────────
+function renderPhones(raw) {
+  const list = document.getElementById('phone-list');
+  const phones = Object.entries(raw);
   if (!phones.length) {
-    list.innerHTML = `<div class="phone-row off"><span>📱 En attente…</span><div class="phone-dot"></div></div>`;
+    list.innerHTML = '<div class="phone-row off"><span>📱 En attente de caméras…</span><div class="phone-dot"></div></div>';
     return;
   }
-  list.innerHTML = phones.map(p => `
-    <div class="phone-row ${p.online ? 'ok' : 'off'}">
-      <span>📱 ${p.role || p.deviceId.slice(0,8)}</span>
-      <div class="phone-dot ${p.online ? 'live' : ''}"></div>
-    </div>
-  `).join("");
+  const now = Date.now();
+  list.innerHTML = phones.map(([id, p], i) => {
+    const online = p.lastPing && (now - p.lastPing < 12000);
+    const label  = (p.role || id).replace('_',' ');
+    if (online) document.getElementById('cell-' + i)?.classList.add('connected');
+    return `<div class="phone-row ${online?'ok':'off'}">
+      <span>📱 ${label}</span>
+      <div class="phone-dot ${online?'live':''}"></div>
+    </div>`;
+  }).join('');
+}
 
-  // Met à jour les cellules vidéo
-  phones.forEach((p, i) => {
-    const cell = document.getElementById(`cell-${i}`);
-    if (cell && p.online) cell.classList.add("connected");
+// ════════════════════════════════════════════════════════
+//  CHRONO
+// ════════════════════════════════════════════════════════
+function startMatch() {
+  if (running || matchOver || !sessionId) return;
+  running = true;
+  chronoTimer = setInterval(tick, 1000);
+  rtdb.ref('sessions/' + sessionId).update({ status: 'active',
+    startTrigger: { triggeredAt: Date.now() } });
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-pause').disabled = false;
+  updateChronoUI();
+  addEvent('system', 'Match démarré');
+}
+
+function pauseMatch() {
+  if (!running) return;
+  running = false;
+  clearInterval(chronoTimer);
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-pause').disabled = true;
+  rtdb.ref('sessions/' + sessionId).update({ status: 'paused' });
+  updateChronoUI();
+  addEvent('system', 'Pause');
+}
+
+function resetMatch() {
+  running = false;
+  clearInterval(chronoTimer);
+  scoreRed = 0; scoreBlue = 0; foulsRed = 0; foulsBlue = 0;
+  period = 1; chrono = 180; matchOver = false;
+  events.length = 0;
+  document.getElementById('btn-start').disabled = !sessionId;
+  document.getElementById('btn-pause').disabled = true;
+  document.getElementById('winner-area').innerHTML = '';
+  document.getElementById('passivity-wrap').style.display = 'none';
+  renderScores(); updateChronoUI();
+  addEvent('system', 'Match réinitialisé');
+}
+
+function tick() {
+  chrono--;
+  updateChronoUI();
+  // Sync RTDB throttlée
+  if (chrono % 5 === 0 || chrono <= 10) syncRTDB();
+  if (chrono <= 0) {
+    clearInterval(chronoTimer);
+    onPeriodEnd();
+  }
+}
+
+async function onPeriodEnd() {
+  running = false;
+  broadcastTTS(sessionId, { type: 'period_end' });
+  if (period === 1) {
+    period = 2; chrono = 180;
+    document.getElementById('pip-2').classList.add('active');
+    addEvent('system', 'Fin période 1 — pause 30s');
+    updateChronoUI();
+    setTimeout(() => startMatch(), 30000);
+  } else {
+    finalizeMatch();
+  }
+}
+
+function finalizeMatch() {
+  matchOver = true; running = false;
+  let winner = 'draw';
+  if (scoreRed > scoreBlue) winner = 'red';
+  else if (scoreBlue > scoreRed) winner = 'blue';
+  else {
+    // Départage : dernier point le plus élevé
+    const maxR = events.filter(e=>e.athlete==='red').reduce((m,e)=>Math.max(m,e.points),0);
+    const maxB = events.filter(e=>e.athlete==='blue').reduce((m,e)=>Math.max(m,e.points),0);
+    if (maxR !== maxB) winner = maxR > maxB ? 'red' : 'blue';
+    else if (foulsRed !== foulsBlue) winner = foulsRed < foulsBlue ? 'red' : 'blue';
+    else { const last = [...events].sort((a,b)=>b.ts-a.ts)[0]; winner = last?.athlete || 'draw'; }
+  }
+  const labels  = { red: 'Victoire Rouge 🏅', blue: 'Victoire Bleu 🏅', draw: 'Égalité' };
+  const classes = { red: 'red', blue: 'blue', draw: 'draw' };
+  document.getElementById('winner-area').innerHTML =
+    `<div class="winner-badge ${classes[winner]}">${labels[winner]}</div>`;
+  broadcastTTS(sessionId, { type: 'match_end',
+    winner: winner==='red'?'rouge':winner==='blue'?'bleu':'egal' });
+  db.collection('matches').doc(matchId).update({
+    result: winner, scoreRed, scoreBlue,
+    endedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(console.warn);
+  addEvent('system', 'Match terminé — ' + labels[winner]);
+  toast(labels[winner], 'pin');
+}
+
+function updateChronoUI() {
+  const m = Math.floor(chrono/60);
+  const s = String(chrono%60).padStart(2,'0');
+  const el = document.getElementById('chrono');
+  el.textContent = m + ':' + s;
+  el.className = 'chrono' +
+    (chrono<=30 && running ? ' urgent' : '') +
+    (!running && !matchOver  ? ' paused' : '');
+}
+
+// ════════════════════════════════════════════════════════
+//  SCORE & ACTIONS
+// ════════════════════════════════════════════════════════
+async function addScore(athlete, points, technique) {
+  if (matchOver) return;
+  if (athlete==='red') scoreRed  += points;
+  else                 scoreBlue += points;
+  const ev = { athlete, points, technique, ts: Date.now()/1000, period, chronoLeft: chrono };
+  events.push(ev);
+  renderScores();
+  const label = athlete==='red'?'Rouge':'Bleu';
+  addEvent(athlete, '+' + points + ' pt · ' + label + ' · ' + technique);
+  toast('+' + points + ' point' + (points>1?'s':'') + ' — ' + label, 'score');
+  broadcastTTS(sessionId, { type:'score', athlete:athlete==='red'?'rouge':'bleu', points, technique });
+  syncRTDB(true);
+
+  // Supériorité technique
+  const threshold = discipline==='libre' ? 10 : 8;
+  const diff = scoreRed - scoreBlue;
+  if (Math.abs(diff) >= threshold) finalizeMatch();
+}
+
+function applyPin(athlete) {
+  if (matchOver) return;
+  if (athlete==='red') scoreRed  += 10;
+  else                 scoreBlue += 10;
+  renderScores();
+  const label = athlete==='red'?'Rouge':'Bleu';
+  addEvent('foul', '🏅 Tombé — Victoire ' + label);
+  toast('🏅 Tombé — Victoire ' + label + ' !', 'pin');
+  broadcastTTS(sessionId, { type:'pin', athlete:athlete==='red'?'rouge':'bleu' });
+  finalizeMatch();
+}
+
+function applyFoul(athlete) {
+  if (matchOver) return;
+  if (athlete==='red') foulsRed++;
+  else                 foulsBlue++;
+  const opponent = athlete==='red'?'blue':'red';
+  addScore(opponent, 1, 'penalty');
+  const label = athlete==='red'?'Rouge':'Bleu';
+  addEvent('foul', '⚠ Faute — ' + label);
+  toast('⚠ Faute signalée — ' + label, 'foul');
+  document.getElementById('f-red').textContent  = foulsRed;
+  document.getElementById('f-blue').textContent = foulsBlue;
+}
+
+function renderScores() {
+  document.getElementById('score-red').textContent  = scoreRed;
+  document.getElementById('score-blue').textContent = scoreBlue;
+  document.getElementById('f-red').textContent  = foulsRed;
+  document.getElementById('f-blue').textContent = foulsBlue;
+  document.getElementById('panel-red').classList.toggle('leading-red',  scoreRed  > scoreBlue);
+  document.getElementById('panel-blue').classList.toggle('leading-blue', scoreBlue > scoreRed);
+}
+
+// ── Sync RTDB ─────────────────────────────────────────────
+let lastSync = 0;
+function syncRTDB(force=false) {
+  if (!matchId || !sessionId) return;
+  const now = Date.now();
+  if (!force && now-lastSync < 120) return;
+  lastSync = now;
+  rtdb.ref('matches/' + matchId + '/liveState').set({
+    scoreRed, scoreBlue, foulsRed, foulsBlue,
+    period, chronoSeconds: chrono, running, over: matchOver,
+    updatedAt: now
+  }).catch(console.warn);
+}
+
+// ════════════════════════════════════════════════════════
+//  TTS — Synthèse vocale multicast
+// ════════════════════════════════════════════════════════
+function buildTTSText(ev) {
+  switch(ev.type) {
+    case 'score':        return ev.points + ' point' + (ev.points>1?'s':'') + ' ' + ev.athlete + ' — ' + ev.technique;
+    case 'foul':         return 'STOP — faute ' + ev.athlete + ' — ' + ev.description;
+    case 'pin':          return 'TOMBÉ — victoire ' + ev.athlete + ' !';
+    case 'passivity_warning': return 'Avertissement passivité — ' + ev.athlete;
+    case 'passivity_point':   return 'Point passivité accordé à ' + ev.athlete;
+    case 'match_end':    return ev.winner==='egal' ? 'Fin du match — égalité' : 'Fin du match — victoire ' + ev.winner;
+    case 'period_end':   return 'Fin de la première période — pause de 30 secondes';
+    default: return '';
+  }
+}
+function broadcastTTS(sid, ev) {
+  if (!sid) return;
+  const text = buildTTSText(ev);
+  if (!text) return;
+  rtdb.ref('sessions/' + sid + '/ttsCommand').set({
+    text, lang: 'fr-FR', timestamp: Date.now()
+  }).catch(console.warn);
+}
+let lastTTSts = 0;
+function startTTSListener(sid) {
+  const ref = rtdb.ref('sessions/' + sid + '/ttsCommand');
+  ref.on('value', snap => {
+    if (!snap.exists()) return;
+    const { text, lang, timestamp } = snap.val();
+    if (timestamp <= lastTTSts) return;
+    if (Date.now() - timestamp > 5000) return;
+    lastTTSts = timestamp;
+    speakLocal(text, lang);
   });
+  return () => ref.off('value');
+}
+function speakLocal(text, lang='fr-FR') {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = 1.15;
+  const voices = window.speechSynthesis.getVoices();
+  const best = voices.find(v=>v.lang.startsWith('fr')&&v.name.includes('Thomas'))
+            ?? voices.find(v=>v.lang.startsWith('fr'));
+  if (best) u.voice = best;
+  window.speechSynthesis.speak(u);
 }
 
-// ── Événements log ───────────────────────────────────────
+// ════════════════════════════════════════════════════════
+//  UI HELPERS
+// ════════════════════════════════════════════════════════
 function addEvent(type, text) {
-  const log = document.getElementById("event-log");
-  const now = new Date().toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit", second:"2-digit" });
-  const classMap = { red:"red", blue:"blue", foul:"foul", pin:"foul", system:"system" };
-  const el = document.createElement("div");
-  el.className = `event-item ${classMap[type] || "system"}`;
-  el.innerHTML = `<span>${text}</span><span class="event-time">${now}</span>`;
+  const log = document.getElementById('event-log');
+  const now = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const map  = { red:'red', blue:'blue', foul:'foul', pin:'foul', system:'system' };
+  const el   = document.createElement('div');
+  el.className = 'event-item ' + (map[type]||'system');
+  el.innerHTML = '<span>' + text + '</span><span class="event-time">' + now + '</span>';
   log.prepend(el);
-  // Limite à 50 entrées
-  while (log.children.length > 50) log.lastChild.remove();
+  while(log.children.length > 50) log.lastChild.remove();
 }
-
-// ── Toast ────────────────────────────────────────────────
-function toast(text, type = "system") {
-  const area = document.getElementById("toast-area");
-  const el   = document.createElement("div");
-  el.className = `toast ${type}`;
+function toast(text, type='system') {
+  const area = document.getElementById('toast-area');
+  const el   = document.createElement('div');
+  el.className = 'toast ' + type;
   el.textContent = text;
   area.prepend(el);
   setTimeout(() => el.remove(), 3500);
 }
-
-// Expose pour les boutons
-window._toast    = toast;
-window._addEvent = addEvent;
 </script>
 </body>
 </html>

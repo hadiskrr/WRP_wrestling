@@ -3,891 +3,1087 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="WRP — Wrestling Referee Pro · Dashboard d'arbitrage">
 <title>WRP — Wrestling Referee Pro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
 <style>
-/* ══════════════════════════════════════════════════════════
-   WRP v3 — Glassmorphism Light · Inspired by Sleary UI ref
-   Design System: 8pt grid · Inter · Light glass surfaces
-   ══════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════
+   WRP v3 — Design System
+   Stack: Glassmorphism Dark Premium
+   Grid: 8pt · Inter · Tabular nums
+   WCAG AA contrast throughout
+   ════════════════════════════════════════════════════ */
 :root{
-  /* Glass surfaces (light mode) */
-  --bg:         #e8eaf0;
-  --bg-grad:    linear-gradient(135deg,#dde1ea 0%,#e9ecf3 50%,#dfe3ec 100%);
-  --glass:      rgba(255,255,255,0.72);
-  --glass-h:    rgba(255,255,255,0.85);
-  --glass-s:    rgba(255,255,255,0.50);
-  --glass-d:    rgba(255,255,255,0.40);
-  --border:     rgba(255,255,255,0.80);
-  --border-s:   rgba(0,0,0,0.07);
-  --shadow:     0 8px 32px rgba(0,0,0,0.12),0 1px 0 rgba(255,255,255,0.9) inset;
-  --shadow-s:   0 2px 12px rgba(0,0,0,0.08),0 1px 0 rgba(255,255,255,0.8) inset;
-  --shadow-lg:  0 20px 60px rgba(0,0,0,0.18),0 1px 0 rgba(255,255,255,0.9) inset;
-  --blur:       blur(24px) saturate(180%);
-  --blur-h:     blur(40px) saturate(200%);
+  /* Fond */
+  --bg:         #10111a;
+  --bg2:        #13141f;
+  --bg3:        #0d0e16;
 
-  /* Couleurs fonctionnelles */
-  --red:        #e53e3e;
-  --red-l:      rgba(229,62,62,0.12);
-  --red-b:      rgba(229,62,62,0.25);
-  --blue:       #2b6cb0;
-  --blue-l:     rgba(43,108,176,0.12);
-  --blue-b:     rgba(43,108,176,0.25);
-  --violet:     #6d51f5;
-  --violet-l:   rgba(109,81,245,0.10);
-  --violet-b:   rgba(109,81,245,0.22);
-  --green:      #276749;
-  --green-l:    rgba(39,103,73,0.10);
-  --yellow:     #d97706;
-  --yellow-l:   rgba(217,119,6,0.12);
-  --orange:     #c05621;
+  /* Glass surfaces */
+  --glass:      rgba(255,255,255,0.055);
+  --glass-h:    rgba(255,255,255,0.085);
+  --glass-b:    rgba(255,255,255,0.12);
+  --border:     rgba(255,255,255,0.09);
+  --border-h:   rgba(255,255,255,0.16);
+
+  /* Blur */
+  --blur:        blur(20px) saturate(160%);
+
+  /* Shadows */
+  --sh-sm:      0 2px 8px rgba(0,0,0,.35);
+  --sh-md:      0 4px 24px rgba(0,0,0,.45);
+  --sh-lg:      0 12px 48px rgba(0,0,0,.55);
+
+  /* Accent Rouge */
+  --red:        #f5533d;
+  --red-m:      rgba(245,83,61,0.16);
+  --red-b:      rgba(245,83,61,0.32);
+  --red-g:      rgba(245,83,61,0.08);
+
+  /* Accent Bleu */
+  --blue:       #3b82f6;
+  --blue-m:     rgba(59,130,246,0.16);
+  --blue-b:     rgba(59,130,246,0.32);
+  --blue-g:     rgba(59,130,246,0.08);
+
+  /* Accent Violet (primaire UI) */
+  --violet:     #7c3aed;
+  --violet-l:   #8b5cf6;
+  --violet-m:   rgba(124,58,237,0.18);
+  --violet-b:   rgba(124,58,237,0.36);
+
+  /* Sémantiques */
+  --green:      #22c55e;
+  --green-m:    rgba(34,197,94,0.15);
+  --yellow:     #f59e0b;
+  --yellow-m:   rgba(245,158,11,0.15);
 
   /* Texte */
-  --t1:  #1a202c;
-  --t2:  #4a5568;
-  --t3:  #718096;
-  --t4:  #a0aec0;
+  --t1: #f1f1f5;  /* primary */
+  --t2: #a0a0b8;  /* secondary */
+  --t3: #5a5a78;  /* muted */
+  --t4: #35354a;  /* very muted */
 
   /* Radii */
-  --r32: 32px; --r24: 24px; --r18: 18px; --r12: 12px; --r8: 8px; --pill: 999px;
+  --r4:4px; --r8:8px; --r12:12px; --r16:16px; --r20:20px; --r24:24px; --pill:9999px;
 
-  /* Chrono durations */
-  --period-s: 180;
+  /* Transitions */
+  --ease: cubic-bezier(0.4,0,0.2,1);
+  --ease-spring: cubic-bezier(0.34,1.56,0.64,1);
+
+  /* Sidebar width */
+  --sb-w: 56px;
 }
 
+/* ── Reset ── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
-  font-size:14px;color:var(--t1);overflow-x:hidden;background:var(--bg)}
-body{background:var(--bg-grad);min-height:100vh;position:relative}
+html{font-size:14px;color-scheme:dark}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:var(--bg);
+  color:var(--t1);
+  min-height:100dvh;
+  overflow-x:hidden;
+  touch-action:manipulation; /* supprime délai 300ms iOS */
+}
 
-/* Ambient blobs */
-body::before,body::after{content:'';position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(80px)}
-body::before{width:600px;height:600px;top:-100px;left:-100px;
-  background:radial-gradient(circle,rgba(109,81,245,0.15) 0%,transparent 70%)}
-body::after{width:500px;height:500px;bottom:-80px;right:-80px;
-  background:radial-gradient(circle,rgba(43,108,176,0.12) 0%,transparent 70%)}
+/* Ambient gradient de fond */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 10%, rgba(124,58,237,.12) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 80%, rgba(59,130,246,.08) 0%,transparent 60%);
+}
 
-/* ── AUTH OVERLAY ─────────────────────────────────────── */
-#auth-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
-  background:rgba(220,224,234,0.85);backdrop-filter:var(--blur-h)}
-.auth-wrap{width:100%;max-width:380px;background:var(--glass-h);backdrop-filter:var(--blur);
-  border:1px solid var(--border);border-radius:var(--r32);padding:36px;box-shadow:var(--shadow-lg);
-  display:flex;flex-direction:column;gap:16px;align-items:center}
-.auth-logo{font-size:48px;font-weight:900;font-style:italic;letter-spacing:-3px;color:var(--t1);line-height:1}
-.auth-tag{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--t3)}
-.auth-title{font-size:15px;font-weight:500;color:var(--t2);text-align:center;line-height:1.5}
-.auth-sep{display:flex;align-items:center;gap:10px;width:100%}
-.auth-sep-l{flex:1;height:1px;background:var(--border-s)}
-.auth-sep-t{font-size:11px;color:var(--t4)}
-.ai{width:100%;padding:12px 16px;background:var(--glass-s);border:1px solid var(--border-s);
-  border-radius:var(--r12);color:var(--t1);font-family:inherit;font-size:14px;
-  outline:none;transition:all .2s}
-.ai:focus{border-color:var(--violet);background:var(--glass-h);box-shadow:0 0 0 3px var(--violet-l)}
-.ai::placeholder{color:var(--t4)}
-.btn-google{width:100%;padding:12px 16px;background:var(--glass);border:1px solid var(--border-s);
-  border-radius:var(--r12);display:flex;align-items:center;justify-content:center;gap:10px;
-  font-family:inherit;font-size:14px;font-weight:600;color:var(--t1);cursor:pointer;
-  transition:all .2s;box-shadow:var(--shadow-s)}
-.btn-google:hover{background:var(--glass-h);box-shadow:var(--shadow)}
-.btn-prim{width:100%;padding:13px;border-radius:var(--pill);border:none;cursor:pointer;
-  font-family:inherit;font-size:14px;font-weight:700;color:#fff;
-  background:linear-gradient(135deg,#7c6ff7,var(--violet));
-  box-shadow:0 4px 20px rgba(109,81,245,0.35);transition:all .2s}
-.btn-prim:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(109,81,245,0.45)}
-.btn-prim:active{transform:scale(.98)}.btn-prim:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.auth-err{font-size:12px;color:var(--red);text-align:center;min-height:16px}
-.auth-sw{font-size:12px;color:var(--t3)}.auth-sw b{color:var(--violet);cursor:pointer;font-weight:600}
-.auth-sw b:hover{text-decoration:underline}
+/* ════ AUTH ═════════════════════════════════════════════════ */
+#auth-overlay{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  background:var(--bg3);
+}
+.auth-card{
+  width:100%;max-width:380px;
+  background:var(--glass);
+  border:1px solid var(--border-h);
+  border-radius:var(--r24);
+  padding:36px 32px;
+  box-shadow:var(--sh-lg);
+  display:flex;flex-direction:column;gap:14px;align-items:center;
+}
+.auth-logo{
+  font-size:44px;font-weight:900;font-style:italic;
+  letter-spacing:-3px;line-height:1;
+  background:linear-gradient(135deg,#fff 0%,var(--violet-l) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.auth-tagline{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--t3)}
+.auth-desc{font-size:13px;color:var(--t2);text-align:center;line-height:1.5}
 
-/* ── APP SHELL ────────────────────────────────────────── */
-#app{display:none;min-height:100vh;flex-direction:row}
+.auth-google{
+  width:100%;padding:11px 16px;
+  border-radius:var(--r12);border:1px solid var(--border-h);
+  background:var(--glass-h);color:var(--t1);
+  font-family:inherit;font-size:13px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:background .2s var(--ease),box-shadow .2s;
+}
+.auth-google:hover{background:var(--glass-b);box-shadow:var(--sh-sm)}
+.auth-sep{
+  display:flex;align-items:center;gap:10px;width:100%;
+  font-size:11px;color:var(--t3);
+}
+.auth-sep::before,.auth-sep::after{content:'';flex:1;height:1px;background:var(--border)}
 
-/* ── SIDEBAR ──────────────────────────────────────────── */
-.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;width:64px;
-  background:var(--glass);backdrop-filter:var(--blur);
-  border-right:1px solid var(--border-s);
-  display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:8px;
-  box-shadow:2px 0 20px rgba(0,0,0,0.06)}
-.sb-logo{font-size:17px;font-weight:900;font-style:italic;letter-spacing:-1px;
-  color:var(--t1);margin-bottom:12px}
-.sb-sep{width:32px;height:1px;background:var(--border-s);margin:6px 0}
-.sb-btn{width:40px;height:40px;border-radius:var(--r12);border:none;cursor:pointer;
-  background:transparent;color:var(--t3);display:flex;align-items:center;justify-content:center;
-  transition:all .18s;position:relative}
-.sb-btn:hover{background:var(--glass-h);color:var(--t1);box-shadow:var(--shadow-s)}
-.sb-btn.active{background:var(--glass-h);color:var(--violet);box-shadow:var(--shadow-s)}
-.sb-btn svg{width:18px;height:18px;stroke-width:1.8;stroke:currentColor;fill:none}
-.sb-btn .sb-tip{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);
-  background:var(--t1);color:#fff;font-size:11px;font-weight:600;white-space:nowrap;
-  padding:4px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s}
-.sb-btn:hover .sb-tip{opacity:1}
-.sb-bot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
-.sb-avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;cursor:pointer;
-  border:2px solid var(--border-s);transition:all .2s}
-.sb-avatar:hover{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-l)}
-.sb-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-.sb-initials{width:34px;height:34px;border-radius:50%;background:var(--violet-l);
-  border:2px solid var(--violet-b);display:flex;align-items:center;justify-content:center;
-  font-size:12px;font-weight:800;color:var(--violet);cursor:pointer;transition:all .2s}
-.sb-initials:hover{box-shadow:0 0 0 3px var(--violet-l)}
+.auth-input{
+  width:100%;padding:11px 14px;
+  background:rgba(255,255,255,.06);border:1px solid var(--border);
+  border-radius:var(--r12);color:var(--t1);font-family:inherit;font-size:13px;outline:none;
+  transition:border-color .2s,background .2s;
+}
+.auth-input:focus{border-color:var(--violet-l);background:rgba(255,255,255,.09)}
+.auth-input::placeholder{color:var(--t3)}
 
-/* ── MAIN AREA ────────────────────────────────────────── */
-.main{margin-left:64px;flex:1;display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:1}
+.auth-submit{
+  width:100%;padding:12px;border-radius:var(--pill);border:none;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--violet-l),var(--violet));
+  box-shadow:0 4px 20px rgba(124,58,237,.40);
+  transition:transform .18s var(--ease-spring),box-shadow .18s;
+}
+.auth-submit:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(124,58,237,.50)}
+.auth-submit:active{transform:scale(.97)}
+.auth-submit:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.auth-err{font-size:12px;color:var(--red);min-height:16px;text-align:center}
+.auth-switch{font-size:12px;color:var(--t3)}
+.auth-switch b{color:var(--violet-l);cursor:pointer;font-weight:600}
+.auth-switch b:hover{text-decoration:underline}
 
-/* ── TOPBAR ───────────────────────────────────────────── */
-.topbar{display:flex;align-items:center;gap:12px;padding:14px 24px 14px;
-  background:var(--glass);backdrop-filter:var(--blur);border-bottom:1px solid var(--border-s);
-  position:sticky;top:0;z-index:40}
-.tb-section-title{font-size:16px;font-weight:700;color:var(--t1);flex:1}
-/* discipline pills */
-.disc-tabs{display:flex;gap:3px;padding:3px;background:rgba(0,0,0,0.05);border-radius:var(--pill);
-  border:1px solid var(--border-s)}
-.dtab{padding:6px 16px;border-radius:var(--pill);border:none;cursor:pointer;
+/* ════ APP SHELL ════════════════════════════════════════════ */
+#app{display:none;min-height:100dvh;padding-left:var(--sb-w)}
+
+/* ════ SIDEBAR ══════════════════════════════════════════════ */
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;z-index:50;
+  width:var(--sb-w);
+  background:rgba(13,14,22,.95);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 0 20px;gap:4px;
+}
+.sb-logo{
+  font-size:16px;font-weight:900;font-style:italic;letter-spacing:-1px;
+  color:var(--t1);margin-bottom:14px;user-select:none;
+}
+.sb-divider{width:28px;height:1px;background:var(--border);margin:6px 0}
+.sb-icon{
+  position:relative;width:36px;height:36px;border-radius:var(--r8);
+  border:none;cursor:pointer;background:transparent;color:var(--t3);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,color .15s;
+}
+.sb-icon:hover{background:var(--glass-h);color:var(--t1)}
+.sb-icon.active{background:var(--violet-m);color:var(--violet-l)}
+.sb-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;pointer-events:none}
+/* Tooltip */
+.sb-icon::after{
+  content:attr(data-tip);
+  position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);
+  background:var(--bg2);border:1px solid var(--border-h);
+  color:var(--t1);font-size:11px;font-weight:600;white-space:nowrap;
+  padding:4px 10px;border-radius:var(--r8);
+  opacity:0;pointer-events:none;transition:opacity .15s;
+  box-shadow:var(--sh-sm);z-index:9999;
+}
+.sb-icon:hover::after{opacity:1}
+.sb-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sb-avatar{
+  width:32px;height:32px;border-radius:50%;overflow:hidden;
+  background:var(--violet-m);border:1.5px solid var(--violet-b);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--violet-l);transition:box-shadow .2s;
+}
+.sb-avatar:hover{box-shadow:0 0 0 3px var(--violet-m)}
+.sb-avatar img{width:100%;height:100%;object-fit:cover}
+
+/* ════ TOPBAR ════════════════════════════════════════════════ */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:10px;
+  padding:0 20px;height:54px;
+  background:rgba(13,14,22,.90);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(16px);
+}
+.topbar-title{font-size:14px;font-weight:700;color:var(--t1);flex:1}
+/* Discipline selector */
+.disc-group{
+  display:flex;gap:2px;padding:3px;
+  background:rgba(255,255,255,.05);border-radius:var(--r12);
+}
+.d-tab{
+  padding:5px 14px;border-radius:var(--r8);border:none;cursor:pointer;
   font-family:inherit;font-size:12px;font-weight:600;color:var(--t3);background:transparent;
-  transition:all .2s}
-.dtab.on{background:var(--glass-h);color:var(--t1);box-shadow:var(--shadow-s)}
-/* session info */
-.sid-chip{display:flex;align-items:center;gap:6px;padding:5px 12px;
-  background:var(--glass-s);border:1px solid var(--border-s);border-radius:var(--pill);
-  font-size:11px;font-weight:600;color:var(--t3)}
-.sid-chip .sid-val{font-family:monospace;font-weight:700;color:var(--t2);letter-spacing:1px}
-/* new session btn */
-.btn-new{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--pill);
-  border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;
-  background:var(--violet);color:#fff;box-shadow:0 2px 12px rgba(109,81,245,.30);transition:all .2s}
-.btn-new:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(109,81,245,.40)}
-.btn-new svg{width:14px;height:14px;stroke-width:2.5;stroke:#fff;fill:none}
+  transition:all .18s;
+}
+.d-tab:hover{color:var(--t2)}
+.d-tab.on{background:var(--violet-m);color:var(--violet-l)}
+
+/* Session chip */
+.sess-chip{
+  display:flex;align-items:center;gap:6px;padding:5px 12px;
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--pill);
+  font-size:11px;color:var(--t2);font-weight:500;
+}
+.sess-chip .sess-id{font-family:monospace;font-weight:700;color:var(--t1);letter-spacing:1px}
+.sess-chip .sess-dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 6px var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Buttons */
+.btn-new{
+  display:flex;align-items:center;gap:6px;padding:7px 14px;
+  border-radius:var(--pill);border:none;cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:700;
+  background:linear-gradient(135deg,var(--violet-l),var(--violet));color:#fff;
+  box-shadow:0 2px 12px rgba(124,58,237,.35);
+  transition:transform .18s var(--ease-spring),box-shadow .18s;
+}
+.btn-new:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(124,58,237,.45)}
+.btn-new:active{transform:scale(.97)}
 .btn-new:disabled{opacity:.4;cursor:not-allowed;transform:none}
-/* user menu */
-.tb-user{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;
-  background:var(--glass);border:1px solid var(--border-s);border-radius:var(--pill);
-  cursor:pointer;transition:all .2s}
-.tb-user:hover{background:var(--glass-h);box-shadow:var(--shadow-s)}
-.tb-user-av{width:26px;height:26px;border-radius:50%;overflow:hidden;background:var(--violet-l);
-  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--violet)}
-.tb-user-av img{width:100%;height:100%;object-fit:cover}
-.tb-user-name{font-size:12px;font-weight:600;color:var(--t2)}
+.btn-new svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.5}
 
-/* ── CONTENT GRID ─────────────────────────────────────── */
-.content{display:grid;grid-template-columns:1fr 280px;grid-template-rows:auto 1fr;
-  gap:16px;padding:20px 24px 24px;flex:1;align-items:start}
+/* User chip */
+.user-chip{
+  display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--pill);
+  cursor:pointer;transition:background .2s;
+}
+.user-chip:hover{background:var(--glass-h)}
+.user-av{
+  width:26px;height:26px;border-radius:50%;overflow:hidden;
+  background:var(--violet-m);border:1.5px solid var(--violet-b);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--violet-l);flex-shrink:0;
+}
+.user-av img{width:100%;height:100%;object-fit:cover}
+.user-name{font-size:12px;font-weight:600;color:var(--t2);max-width:100px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ── SCOREBOARD CARD ──────────────────────────────────── */
-.score-card{background:var(--glass);backdrop-filter:var(--blur);border:1px solid var(--border);
-  border-radius:var(--r24);box-shadow:var(--shadow);overflow:hidden;position:relative}
-.score-inner{display:flex;align-items:stretch;gap:0;padding:0}
+/* ════ MAIN LAYOUT ══════════════════════════════════════════ */
+/* 3-column: scoreboard full width, then [video | right panel] */
+.page{display:flex;flex-direction:column;gap:0;min-height:calc(100dvh - 54px)}
+.top-strip{padding:16px 20px 0}
+.mid-row{display:grid;grid-template-columns:1fr 260px;gap:14px;padding:14px 20px 20px;flex:1}
 
-.score-half{flex:1;display:flex;flex-direction:column;align-items:center;
-  padding:22px 24px 18px;position:relative;cursor:default;transition:all .3s}
-.score-half.red-side{background:linear-gradient(160deg,rgba(229,62,62,0.10),rgba(229,62,62,0.04))}
-.score-half.blue-side{background:linear-gradient(160deg,rgba(43,108,176,0.10),rgba(43,108,176,0.04))}
-.score-half.red-side.leading{background:linear-gradient(160deg,rgba(229,62,62,0.18),rgba(229,62,62,0.08));
-  box-shadow:inset 0 0 60px rgba(229,62,62,0.08)}
-.score-half.blue-side.leading{background:linear-gradient(160deg,rgba(43,108,176,0.18),rgba(43,108,176,0.08));
-  box-shadow:inset 0 0 60px rgba(43,108,176,0.08)}
+/* ════ SCOREBOARD ════════════════════════════════════════════ */
+.scoreboard{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:var(--r20);overflow:hidden;
+  box-shadow:var(--sh-md);
+}
+.sb-inner{display:flex;align-items:stretch}
 
-.athlete-label{font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:2px}
-.athlete-label.r{color:var(--red)}.athlete-label.b{color:var(--blue)}
-.athlete-name-input{background:transparent;border:none;outline:none;font-family:inherit;
-  font-size:13px;font-weight:600;color:var(--t2);text-align:center;width:100%;cursor:text;
-  border-bottom:1px dashed transparent;transition:border-color .2s;margin-bottom:8px}
-.athlete-name-input:hover{border-color:var(--border-s)}
-.athlete-name-input:focus{border-color:var(--violet)}
-.score-num{font-size:88px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums;
-  letter-spacing:-5px;transition:transform .15s cubic-bezier(.34,1.56,.64,1),color .3s}
-.score-num.r{color:var(--red)}.score-num.b{color:var(--blue)}
-.score-num.bump{transform:scale(1.08)}
-.score-fouls{margin-top:6px;font-size:11px;color:var(--t3);display:flex;align-items:center;gap:4px}
-.foul-pip{width:8px;height:8px;border-radius:50%;border:1.5px solid;transition:all .3s}
-.foul-pip.r-empty{border-color:rgba(229,62,62,0.3);background:transparent}
-.foul-pip.r-full{border-color:var(--red);background:var(--red)}
-.foul-pip.b-empty{border-color:rgba(43,108,176,0.3);background:transparent}
-.foul-pip.b-full{border-color:var(--blue);background:var(--blue)}
+/* Halves */
+.half{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:20px 24px 16px;position:relative;transition:background .3s;
+}
+.half.r-side{background:var(--red-g)}
+.half.b-side{background:var(--blue-g)}
+.half.r-side.lead{background:var(--red-m)}
+.half.b-side.lead{background:var(--blue-m)}
 
-.score-divider{display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:16px 12px;gap:8px;flex-shrink:0}
-.chrono-wrap{text-align:center}
-.chrono{font-size:48px;font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:-2px;
-  color:var(--t1);transition:color .3s;white-space:nowrap;line-height:1}
-.chrono.urgent{color:var(--red);animation:chrono-pulse 1s infinite}
-.chrono.paused{color:var(--t4)}
-@keyframes chrono-pulse{0%,100%{opacity:1}50%{opacity:.6}}
-.period-dots{display:flex;gap:6px;justify-content:center;margin-top:6px}
-.pd{width:7px;height:7px;border-radius:50%;background:var(--t4);transition:all .3s}
-.pd.on{background:var(--violet);box-shadow:0 0 6px var(--violet-l)}
-.period-label{font-size:10px;font-weight:600;letter-spacing:1px;color:var(--t3);text-transform:uppercase;margin-top:3px}
-#winner-area{margin-top:8px}
-.win-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 16px;border-radius:var(--pill);
+.athlete-tag{font-size:9px;font-weight:800;letter-spacing:3.5px;text-transform:uppercase;margin-bottom:4px}
+.athlete-tag.r{color:var(--red)}.athlete-tag.b{color:var(--blue)}
+
+.athlete-name{
+  width:100%;background:transparent;border:none;outline:none;
+  font-family:inherit;font-size:13px;font-weight:500;color:var(--t2);
+  text-align:center;padding:2px 8px;border-radius:6px;cursor:text;
+  border:1px solid transparent;transition:border-color .18s,background .18s;
+}
+.athlete-name:hover{border-color:var(--border-h);background:rgba(255,255,255,.04)}
+.athlete-name:focus{border-color:var(--violet-l);background:rgba(255,255,255,.06);color:var(--t1)}
+
+.score-dig{
+  font-size:96px;font-weight:800;line-height:.88;
+  font-variant-numeric:tabular-nums;letter-spacing:-6px;
+  transition:transform .15s var(--ease-spring),color .3s;
+  will-change:transform;
+}
+.score-dig.r{color:var(--red)}.score-dig.b{color:var(--blue)}
+.score-dig.bump{transform:scale(1.12)}
+
+/* Foul pips */
+.foul-pips{display:flex;gap:5px;margin-top:8px;align-items:center}
+.foul-label{font-size:9px;font-weight:600;letter-spacing:.5px;color:var(--t3);margin-right:3px}
+.fpip{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--t4);background:transparent;transition:all .2s}
+.fpip.r-on{border-color:var(--red);background:var(--red)}
+.fpip.b-on{border-color:var(--blue);background:var(--blue)}
+
+/* Centre */
+.sb-center{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:16px 20px;gap:8px;border-left:1px solid var(--border);border-right:1px solid var(--border);
+  min-width:160px;
+}
+.chrono{
+  font-size:52px;font-weight:200;
+  font-variant-numeric:tabular-nums;letter-spacing:-2px;color:var(--t1);
+  line-height:1;white-space:nowrap;transition:color .3s;
+}
+.chrono.urgent{color:var(--red);animation:cron-pulse 1s infinite}
+.chrono.paused{color:var(--t3)}
+@keyframes cron-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.period-dots{display:flex;gap:6px;margin-top:4px}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--t4);transition:all .3s}
+.pdot.on{background:var(--violet-l);box-shadow:0 0 8px var(--violet-m)}
+.period-txt{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3)}
+#winner-box{margin-top:6px}
+.win-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 14px;border-radius:var(--pill);
   font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
-  animation:pop-in .4s cubic-bezier(.34,1.56,.64,1)}
-.win-badge.r{background:var(--red-l);color:var(--red);border:1px solid var(--red-b)}
-.win-badge.b{background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-b)}
-.win-badge.draw{background:var(--violet-l);color:var(--violet);border:1px solid var(--violet-b)}
-@keyframes pop-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  animation:pop-in .35s var(--ease-spring);
+}
+.win-pill.r{background:var(--red-m);color:var(--red);border:1px solid var(--red-b)}
+.win-pill.b{background:var(--blue-m);color:var(--blue);border:1px solid var(--blue-b)}
+.win-pill.d{background:var(--violet-m);color:var(--violet-l);border:1px solid var(--violet-b)}
+@keyframes pop-in{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
 
 /* Score action bar */
-.score-actions{display:grid;grid-template-columns:repeat(4,1fr) auto repeat(4,1fr);
-  gap:1px;background:var(--border-s);border-top:1px solid var(--border-s)}
-.sa{padding:10px 4px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;
-  background:var(--glass-d);color:var(--t2);transition:all .18s;display:flex;flex-direction:column;
-  align-items:center;gap:2px}
-.sa:hover{background:var(--glass-h);transform:none}
-.sa:active{transform:scale(.95)}
-.sa .sa-pts{font-size:18px;font-weight:800}
-.sa.r .sa-pts{color:var(--red)}.sa.b .sa-pts{color:var(--blue)}
-.sa.r:hover{background:rgba(229,62,62,0.08)}.sa.b:hover{background:rgba(43,108,176,0.08)}
-.sa-div{width:1px;background:var(--border-s);display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:6px;padding:8px 8px}
-.sa-mid-btn{padding:6px 10px;border-radius:var(--r8);border:none;cursor:pointer;font-family:inherit;
-  font-size:10px;font-weight:700;transition:all .2s;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
-.pin-r{background:var(--red-l);color:var(--red);border:1px solid var(--red-b)}
-.pin-r:hover{background:var(--red-b)}
-.pin-b{background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-b)}
-.pin-b:hover{background:var(--blue-b)}
-.sa-label{font-size:9px;color:var(--t4);font-weight:500;letter-spacing:.3px}
+.score-bar{
+  display:grid;
+  grid-template-columns: repeat(4,1fr) 120px repeat(4,1fr);
+  border-top:1px solid var(--border);
+}
+.sbar-btn{
+  padding:11px 4px;border:none;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:700;
+  background:transparent;color:var(--t2);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  border-right:1px solid var(--border);
+  transition:background .15s;
+  touch-action:manipulation;
+}
+.sbar-btn:last-child{border-right:none}
+.sbar-btn:hover.r{background:var(--red-g);color:var(--red)}
+.sbar-btn:hover.b{background:var(--blue-g);color:var(--blue)}
+.sbar-btn:active{transform:scale(.95)}
+.sbar-pts{font-size:20px;font-weight:800;line-height:1}
+.sbar-pts.r{color:var(--red)}.sbar-pts.b{color:var(--blue)}
+.sbar-lbl{font-size:9px;font-weight:500;color:var(--t3);letter-spacing:.3px}
+.sbar-center{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  border-right:1px solid var(--border);padding:8px;
+}
+.pin-btn{
+  width:100%;padding:6px 8px;border-radius:var(--r8);border:none;cursor:pointer;
+  font-family:inherit;font-size:11px;font-weight:700;
+  transition:all .18s;touch-action:manipulation;
+}
+.pin-btn.r{background:var(--red-m);color:var(--red);border:1px solid var(--red-b)}
+.pin-btn.r:hover{background:var(--red-b)}
+.pin-btn.b{background:var(--blue-m);color:var(--blue);border:1px solid var(--blue-b)}
+.pin-btn.b:hover{background:var(--blue-b)}
 
-/* ── VIDEO SECTION ────────────────────────────────────── */
-.video-section{background:var(--glass);backdrop-filter:var(--blur);border:1px solid var(--border);
-  border-radius:var(--r24);box-shadow:var(--shadow);overflow:hidden}
-.vs-header{display:flex;align-items:center;gap:10px;padding:14px 18px;
-  border-bottom:1px solid var(--border-s)}
-.vs-title{font-size:13px;font-weight:700;color:var(--t1);flex:1}
-.vs-controls{display:flex;gap:6px;align-items:center}
-.vs-btn{padding:5px 10px;border-radius:var(--r8);border:1px solid var(--border-s);background:var(--glass-s);
-  font-family:inherit;font-size:11px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .2s}
-.vs-btn:hover{background:var(--glass-h);color:var(--t1)}
-.vs-btn.on{background:var(--violet-l);border-color:var(--violet-b);color:var(--violet)}
+/* ════ VIDEO SECTION ════════════════════════════════════════ */
+.video-panel{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:var(--r20);overflow:hidden;display:flex;flex-direction:column;
+  min-height:0;
+}
+.vp-header{
+  display:flex;align-items:center;gap:8px;padding:12px 16px;
+  border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.vp-title{font-size:12px;font-weight:700;color:var(--t1);flex:1}
+.vp-actions{display:flex;gap:6px;align-items:center}
+.vp-btn{
+  padding:5px 10px;border-radius:var(--r8);border:1px solid var(--border);
+  background:transparent;font-family:inherit;font-size:11px;font-weight:600;
+  color:var(--t2);cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.vp-btn:hover{background:var(--glass-h);color:var(--t1),border-color:var(--border-h)}
+.vp-btn.on{background:var(--violet-m);border-color:var(--violet-b);color:var(--violet-l)}
 
-/* Layout selector */
-.layout-sel{display:flex;gap:3px;padding:2px;background:rgba(0,0,0,0.05);border-radius:8px}
-.ls-opt{width:28px;height:20px;border:none;border-radius:6px;cursor:pointer;background:transparent;
-  display:flex;align-items:center;justify-content:center;transition:all .15s}
-.ls-opt:hover{background:rgba(255,255,255,.6)}
-.ls-opt.on{background:var(--glass-h);box-shadow:var(--shadow-s)}
-.ls-opt svg{width:14px;height:14px;fill:var(--t3)}
-.ls-opt.on svg{fill:var(--violet)}
+/* Layout grid buttons */
+.grid-sel{display:flex;gap:2px;padding:3px;background:rgba(255,255,255,.04);border-radius:var(--r8)}
+.gl-opt{
+  width:28px;height:22px;border:none;border-radius:6px;cursor:pointer;
+  background:transparent;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.gl-opt:hover{background:rgba(255,255,255,.08)}
+.gl-opt.on{background:var(--violet-m)}
+.gl-opt svg{width:13px;height:13px;fill:var(--t3)}
+.gl-opt.on svg{fill:var(--violet-l)}
 
 /* Video grid */
-.video-grid{padding:12px;display:grid;gap:10px;transition:all .3s}
-.video-grid.layout-4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:360px}
-.video-grid.layout-1{grid-template-columns:1fr;height:360px}
-.video-grid.layout-2{grid-template-columns:1fr 1fr;height:280px}
-.video-grid.layout-pip{grid-template-columns:1fr;height:360px;position:relative}
+.vgrid{
+  flex:1;display:grid;gap:8px;padding:12px;
+  min-height:320px;
+  transition:grid-template-columns .25s var(--ease),grid-template-rows .25s var(--ease);
+}
+.vgrid.l-4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.vgrid.l-2{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+.vgrid.l-1{grid-template-columns:1fr;grid-template-rows:1fr}
 
-.vcell{background:rgba(0,0,0,0.08);border-radius:var(--r18);overflow:hidden;
-  position:relative;cursor:pointer;transition:all .25s;border:2px solid transparent}
-.vcell:hover{border-color:rgba(109,81,245,0.3)}
-.vcell.featured{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-l)}
-.vcell.conn{border-color:rgba(109,81,245,0.40)}
-.vcell.zone-alert{border-color:var(--red)!important;animation:zone-flash 1s infinite}
-@keyframes zone-flash{0%,100%{border-color:var(--red)}50%{border-color:rgba(229,62,62,0.3)}}
-.vcell video{width:100%;height:100%;object-fit:cover;display:block}
+/* Camera cell */
+.vcell{
+  position:relative;border-radius:var(--r16);overflow:hidden;
+  background:rgba(0,0,0,.25);border:1.5px solid var(--border);
+  cursor:pointer;transition:border-color .2s,box-shadow .2s;
+  min-height:140px;
+}
+.vcell:hover{border-color:rgba(124,58,237,.4)}
+.vcell.featured{border-color:var(--violet-l);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+.vcell.conn{border-color:rgba(34,197,94,.35)}
+.vcell.zone-alarm{border-color:var(--red)!important;animation:zone-flash 1s infinite}
+@keyframes zone-flash{0%,100%{border-color:var(--red)}50%{border-color:rgba(245,83,61,.3)}}
+
+.vcell video{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.vcell canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit}
+
 /* Mat circle overlay */
-.mat-circle{position:absolute;pointer-events:none;border-radius:50%;
-  border:2px dashed rgba(255,255,255,0.6);top:50%;left:50%;
-  transform:translate(-50%,-50%);transition:all .3s;display:none}
-.vcell.show-mat .mat-circle{display:block}
-/* Out-of-zone badge */
-.zone-badge{position:absolute;top:8px;left:50%;transform:translateX(-50%);
+.mat-ring{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  border-radius:50%;border:2px dashed rgba(255,255,255,.55);
+  pointer-events:none;display:none;
+  transition:width .3s,height .3s;
+}
+.vcell.mat-on .mat-ring{display:block}
+
+/* Zone out badge */
+.zone-badge{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
   background:var(--red);color:#fff;font-size:10px;font-weight:800;
-  padding:3px 10px;border-radius:var(--pill);display:none;animation:slide-down .3s ease;
-  white-space:nowrap;letter-spacing:.5px}
-@keyframes slide-down{from{transform:translateX(-50%) translateY(-8px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+  padding:3px 12px;border-radius:var(--pill);display:none;
+  letter-spacing:.5px;white-space:nowrap;z-index:5;
+  animation:badge-drop .25s var(--ease-spring);
+}
+@keyframes badge-drop{from{transform:translateX(-50%) translateY(-6px);opacity:0}to{transform:translateX(-50%);opacity:1}}
+.vcell.zone-alarm .zone-badge{display:block}
 
-.vph{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:6px;
-  color:var(--t4);user-select:none}
-.vph-icon svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.5;opacity:.5}
-.vph-name{font-size:12px;font-weight:600}
-.vph-wait{font-size:10px;opacity:.6}
-.vbadge{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.55);
-  backdrop-filter:blur(8px);border-radius:var(--pill);padding:3px 10px;
-  font-size:10px;font-weight:600;color:#fff;display:flex;align-items:center;gap:5px}
-.vbadge .vlive{width:5px;height:5px;border-radius:50%;background:#4ade80;animation:blink 2s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
-.vcell-select-btn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.50);
-  border:none;border-radius:8px;padding:4px 8px;color:#fff;font-size:10px;font-weight:700;
-  cursor:pointer;opacity:0;transition:opacity .2s;backdrop-filter:blur(8px)}
-.vcell:hover .vcell-select-btn{opacity:1}
-/* Skeleton loader */
-.vph-skeleton{width:100%;height:100%;background:linear-gradient(90deg,rgba(255,255,255,0.1) 0%,rgba(255,255,255,0.25) 50%,rgba(255,255,255,0.1) 100%);
-  background-size:200% 100%;animation:skeleton-wave 1.8s infinite;border-radius:var(--r18)}
-@keyframes skeleton-wave{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* Placeholder */
+.cell-ph{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;color:var(--t3);
+}
+.cell-ph-icon svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.5;opacity:.45}
+.cell-ph-name{font-size:12px;font-weight:600;color:var(--t3)}
+.cell-ph-wait{font-size:10px;color:var(--t4)}
+/* Shimmer skeleton */
+.cell-shimmer{
+  position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.05) 50%,transparent 100%);
+  background-size:200% 100%;animation:shimmer 2s infinite;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
-/* ── RIGHT PANEL ──────────────────────────────────────── */
-.right-col{display:flex;flex-direction:column;gap:14px;grid-row:1/3}
+/* Live badge */
+.cell-badge{
+  position:absolute;bottom:8px;left:8px;
+  background:rgba(0,0,0,.60);backdrop-filter:blur(8px);
+  border-radius:var(--pill);padding:3px 10px;
+  font-size:10px;font-weight:600;color:#fff;
+  display:flex;align-items:center;gap:5px;z-index:4;
+}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
 
-/* Panel cards */
-.pcard{background:var(--glass);backdrop-filter:var(--blur);border:1px solid var(--border);
-  border-radius:var(--r24);box-shadow:var(--shadow);overflow:hidden}
-.pcard-head{padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.pcard-title{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--t3)}
-.pcard-body{padding:0 16px 16px}
+/* Solo btn */
+.solo-btn{
+  position:absolute;top:8px;right:8px;z-index:4;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.15);border-radius:var(--r8);
+  padding:4px 9px;font-size:10px;font-weight:700;color:#fff;cursor:pointer;
+  opacity:0;transition:opacity .2s;
+}
+.vcell:hover .solo-btn{opacity:1}
+.solo-btn:hover{background:rgba(0,0,0,.75)}
 
-/* QR box */
-.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:4px}
-.qr-frame{width:148px;height:148px;background:#fff;border-radius:16px;padding:9px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;
-  overflow:hidden;margin:0 auto}
-.qr-frame canvas,.qr-frame img{width:100%;height:100%;display:block;border-radius:4px}
-.qr-ph{font-size:11px;color:var(--t4);text-align:center;line-height:1.6;padding:8px}
-.qr-sid{font-family:monospace;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--t2);
-  background:rgba(0,0,0,0.05);padding:4px 12px;border-radius:var(--pill)}
+/* ════ RIGHT PANEL ══════════════════════════════════════════ */
+.right-col{display:flex;flex-direction:column;gap:12px}
+
+/* Card */
+.rcard{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:var(--r20);overflow:hidden;flex-shrink:0;
+}
+.rcard-head{
+  padding:13px 16px 0;
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+}
+.rcard-title{font-size:9px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--t3)}
+.rcard-body{padding:0 16px 16px}
+
+/* QR */
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.qr-frame{
+  width:140px;height:140px;background:#fff;border-radius:14px;padding:8px;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.qr-frame canvas,.qr-frame img{display:block;width:100%;height:100%}
+.qr-ph-txt{font-size:11px;color:#999;text-align:center;line-height:1.5;padding:8px}
+.qr-sid{font-family:monospace;font-size:11px;font-weight:700;letter-spacing:2px;
+  color:var(--t2);background:rgba(255,255,255,.05);padding:3px 10px;border-radius:var(--pill);
+  display:none}
 .qr-hint{font-size:11px;color:var(--t3);text-align:center;line-height:1.5}
 
 /* Phone list */
-.phone-list{display:flex;flex-direction:column;gap:5px;margin-top:2px;padding:0 16px 14px}
-.prow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r12);
-  background:rgba(0,0,0,0.04);border:1px solid transparent;font-size:11px;font-weight:500;
-  color:var(--t3);transition:all .2s}
-.prow.live{border-color:rgba(109,81,245,0.20);background:var(--violet-l);color:var(--t2)}
-.prowdot{width:6px;height:6px;border-radius:50%;background:var(--t4);flex-shrink:0;margin-left:auto}
-.prowdot.on{background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,0.5)}
+.phone-list{display:flex;flex-direction:column;gap:4px;padding:4px 16px 14px}
+.prow{
+  display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:var(--r8);
+  background:rgba(255,255,255,.03);border:1px solid transparent;
+  font-size:11px;color:var(--t3);transition:all .2s;
+}
+.prow.live{background:var(--green-m);border-color:rgba(34,197,94,.2);color:var(--t1)}
+.prow-dot{width:6px;height:6px;border-radius:50%;background:var(--t4);margin-left:auto;flex-shrink:0}
+.prow-dot.on{background:var(--green);box-shadow:0 0 6px rgba(34,197,94,.5)}
 
-/* Match controls */
-.ctrl-wrap{display:flex;flex-direction:column;gap:7px}
-.ctrl-btn{width:100%;padding:11px;border-radius:var(--pill);border:none;cursor:pointer;
-  font-family:inherit;font-size:13px;font-weight:700;transition:all .2s;
-  display:flex;align-items:center;justify-content:center;gap:7px}
-.ctrl-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;flex-shrink:0}
+/* Control buttons */
+.ctrl-col{display:flex;flex-direction:column;gap:7px}
+.ctrl-btn{
+  width:100%;padding:11px;border-radius:var(--pill);border:none;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .18s var(--ease-spring),box-shadow .18s;
+  touch-action:manipulation;
+}
+.ctrl-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5;flex-shrink:0}
 .ctrl-btn:disabled{opacity:.3;cursor:not-allowed;transform:none!important}
-.cb-start{background:linear-gradient(135deg,#7c6ff7,var(--violet));color:#fff;
-  box-shadow:0 3px 16px rgba(109,81,245,.30)}
-.cb-start:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 22px rgba(109,81,245,.40)}
-.cb-pause{background:var(--glass-s);color:var(--t1);border:1px solid var(--border-s)}
-.cb-pause:hover:not(:disabled){background:var(--glass-h)}
-.cb-reset{background:transparent;color:var(--t3);border:1px solid var(--border-s)}
-.cb-reset:hover{color:var(--t2);background:rgba(0,0,0,0.04)}
-
-/* Foul buttons */
-.foul-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
-.fbtn{padding:8px;border-radius:var(--r12);border:none;cursor:pointer;font-family:inherit;
-  font-size:11px;font-weight:700;transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:2px}
-.fbtn:hover{transform:scale(1.03)}.fbtn:active{transform:scale(.97)}
-.fbtn-label{font-size:9px;font-weight:500;opacity:.7;letter-spacing:.3px}
-.fr{background:var(--red-l);color:var(--red);border:1px solid var(--red-b)}
-.fb{background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-b)}
-.fy{background:var(--yellow-l);color:var(--yellow);border:1px solid rgba(217,119,6,0.25)}
-.fg{background:var(--green-l);color:var(--green);border:1px solid rgba(39,103,73,0.20)}
-
-/* Event log */
-.elog-wrap{max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
-.eitem{font-size:11px;padding:6px 10px;border-radius:var(--r8);background:rgba(0,0,0,.04);
-  display:flex;justify-content:space-between;align-items:center;
-  border-left:3px solid transparent;animation:slide-r .2s ease}
-@keyframes slide-r{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
-.eitem.r{border-left-color:var(--red)}.eitem.b{border-left-color:var(--blue)}
-.eitem.f{border-left-color:var(--yellow);color:var(--orange)}
-.eitem.s{border-left-color:var(--violet);color:var(--violet)}
-.eitem.g{border-left-color:var(--green);color:var(--green)}
-.etime{color:var(--t4);font-size:10px;flex-shrink:0;margin-left:6px}
+.btn-start{
+  background:linear-gradient(135deg,var(--violet-l),var(--violet));color:#fff;
+  box-shadow:0 3px 14px rgba(124,58,237,.35);
+}
+.btn-start:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 20px rgba(124,58,237,.45)}
+.btn-pause{background:var(--glass-h);color:var(--t1);border:1px solid var(--border)}
+.btn-pause:hover:not(:disabled){background:var(--glass-b)}
+.btn-reset{background:transparent;color:var(--t2);border:1px solid var(--border)}
+.btn-reset:hover{background:rgba(255,255,255,.04)}
 
 /* Passivity bar */
-.passiv-wrap{margin-top:10px;display:none}
-.passiv-label{font-size:10px;color:var(--t3);display:flex;justify-content:space-between;margin-bottom:4px}
-.passiv-bar{height:4px;background:rgba(0,0,0,0.08);border-radius:var(--pill);overflow:hidden}
-.passiv-fill{height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));
-  border-radius:var(--pill);transition:width 1s linear;width:0%}
+.passiv-box{margin-top:10px;display:none;padding:10px;background:var(--yellow-m);
+  border:1px solid rgba(245,158,11,.25);border-radius:var(--r12)}
+.passiv-top{display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px;font-weight:600;color:var(--yellow)}
+.passiv-bar{height:3px;background:rgba(255,255,255,.1);border-radius:var(--pill);overflow:hidden}
+.passiv-fill{height:100%;background:var(--yellow);border-radius:var(--pill);transition:width 1s linear;width:0%}
 
-/* ── SETTINGS PANEL ───────────────────────────────────── */
-#settings-panel{position:fixed;right:0;top:0;bottom:0;z-index:100;width:340px;
-  background:var(--glass-h);backdrop-filter:var(--blur-h);
-  border-left:1px solid var(--border-s);box-shadow:-8px 0 40px rgba(0,0,0,0.12);
-  display:none;flex-direction:column;overflow:hidden;transform:translateX(100%);
-  transition:transform .3s cubic-bezier(0.4,0,0.2,1)}
-#settings-panel.open{display:flex;transform:translateX(0)}
-.settings-head{padding:20px 24px;border-bottom:1px solid var(--border-s);
-  display:flex;align-items:center;justify-content:space-between}
-.settings-title{font-size:16px;font-weight:700;color:var(--t1)}
-.settings-close{width:30px;height:30px;border-radius:var(--r8);border:none;background:rgba(0,0,0,0.06);
-  cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--t2);transition:all .2s}
-.settings-close:hover{background:rgba(0,0,0,0.10)}
-.settings-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
-.settings-body{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:20px}
-.sset-group{display:flex;flex-direction:column;gap:10px}
-.sset-group-title{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--t3);
-  padding-bottom:6px;border-bottom:1px solid var(--border-s)}
-.sset-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sset-label{font-size:13px;font-weight:500;color:var(--t1);flex:1}
-.sset-sub{font-size:11px;color:var(--t3);margin-top:1px}
-/* Toggle switch */
-.toggle{width:38px;height:22px;border-radius:var(--pill);border:none;cursor:pointer;
-  background:rgba(0,0,0,0.15);position:relative;flex-shrink:0;transition:background .2s}
-.toggle.on{background:var(--violet)}
-.toggle::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;
-  top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,0.2)}
-.toggle.on::after{transform:translateX(16px)}
-/* Select */
-.sset-select{padding:6px 10px;border-radius:var(--r8);border:1px solid var(--border-s);
-  background:var(--glass-s);font-family:inherit;font-size:12px;color:var(--t1);outline:none;cursor:pointer}
-/* Number input */
-.sset-num{width:60px;padding:6px 10px;border-radius:var(--r8);border:1px solid var(--border-s);
-  background:var(--glass-s);font-family:inherit;font-size:13px;font-weight:600;
-  color:var(--t1);outline:none;text-align:center}
-.sset-num:focus{border-color:var(--violet)}
-/* Color swatch */
-.sset-colors{display:flex;gap:6px;flex-wrap:wrap}
-.swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:all .15s}
-.swatch.on{border-color:var(--t1);transform:scale(1.1)}
-/* Range */
-.sset-range{flex:1;accent-color:var(--violet)}
+/* Foul buttons */
+.foul-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fbtn{
+  padding:9px 6px;border-radius:var(--r12);border:none;cursor:pointer;
+  font-family:inherit;font-size:11px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:all .18s;touch-action:manipulation;
+}
+.fbtn:hover{transform:scale(1.03)}.fbtn:active{transform:scale(.96)}
+.fbtn-sub{font-size:9px;font-weight:400;opacity:.7}
+.fbtn.fr{background:var(--red-m);color:var(--red);border:1px solid var(--red-b)}
+.fbtn.fb{background:var(--blue-m);color:var(--blue);border:1px solid var(--blue-b)}
+.fbtn.fy{background:var(--yellow-m);color:var(--yellow);border:1px solid rgba(245,158,11,.25)}
 
-/* ── TOASTS ───────────────────────────────────────────── */
-.toast-area{position:fixed;top:72px;right:24px;z-index:999;
-  display:flex;flex-direction:column;gap:7px;pointer-events:none}
-.toast{background:var(--glass-h);backdrop-filter:var(--blur);border:1px solid var(--border);
-  border-radius:var(--r18);padding:11px 16px;font-size:13px;font-weight:600;color:var(--t1);
-  box-shadow:var(--shadow);animation:toast-in .3s cubic-bezier(.34,1.56,.64,1);min-width:220px;
-  max-width:320px;display:flex;align-items:center;gap:10px}
-@keyframes toast-in{from{opacity:0;transform:translateX(20px) scale(.94)}to{opacity:1;transform:none}}
-.toast-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.toast.s .toast-icon{background:var(--green-l);color:var(--green)}
-.toast.p .toast-icon{background:var(--yellow-l);color:var(--yellow)}
-.toast.f .toast-icon{background:var(--red-l);color:var(--red)}
-.toast.score .toast-icon{background:var(--violet-l);color:var(--violet)}
-.toast-body{flex:1}.toast-body strong{display:block;font-weight:700;font-size:13px}
-.toast-body span{font-size:11px;color:var(--t3);font-weight:400}
+/* Event log */
+.elog{max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.eitem{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:5px 8px;border-radius:var(--r8);border-left:2.5px solid transparent;
+  background:rgba(255,255,255,.03);font-size:11px;
+  animation:slide-in .2s var(--ease);
+}
+@keyframes slide-in{from{opacity:0;transform:translateX(5px)}to{opacity:1;transform:none}}
+.eitem.r{border-color:var(--red)}.eitem.b{border-color:var(--blue)}
+.eitem.f{border-color:var(--yellow);color:var(--yellow)}
+.eitem.s{border-color:var(--violet-l);color:var(--violet-l)}
+.eitem.g{border-color:var(--green);color:var(--green)}
+.etime{color:var(--t4);font-size:10px;flex-shrink:0;margin-left:6px}
 
-/* ── MODALS ───────────────────────────────────────────── */
-.modal-bg{position:fixed;inset:0;z-index:150;background:rgba(200,205,215,0.60);
-  backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+/* Settings toggle */
+.tog{
+  width:36px;height:20px;border-radius:var(--pill);border:none;cursor:pointer;
+  background:rgba(255,255,255,.12);position:relative;flex-shrink:0;transition:background .2s;
+}
+.tog.on{background:var(--violet)}
+.tog::after{
+  content:'';position:absolute;width:14px;height:14px;
+  border-radius:50%;background:#fff;top:3px;left:3px;
+  transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.tog.on::after{transform:translateX(16px)}
+
+/* ════ SETTINGS PANEL ════════════════════════════════════════ */
+#settings-panel{
+  position:fixed;right:0;top:0;bottom:0;z-index:100;width:320px;
+  background:rgba(13,14,22,.96);border-left:1px solid var(--border);
+  box-shadow:-8px 0 40px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .3s var(--ease);
+  backdrop-filter:blur(20px);
+}
+#settings-panel.open{transform:translateX(0)}
+.sp-head{
+  padding:18px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.sp-title{font-size:15px;font-weight:700;color:var(--t1)}
+.sp-close{
+  width:28px;height:28px;border-radius:var(--r8);border:none;
+  background:var(--glass);color:var(--t2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.sp-close:hover{background:var(--glass-b);color:var(--t1)}
+.sp-close svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.sp-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:18px}
+.sp-group{display:flex;flex-direction:column;gap:9px}
+.sp-group-title{
+  font-size:9px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--t3);padding-bottom:6px;border-bottom:1px solid var(--border);
+}
+.sp-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sp-label{font-size:13px;font-weight:500;color:var(--t1);flex:1}
+.sp-sub{font-size:10px;color:var(--t3);margin-top:1px}
+.sp-num{
+  width:58px;padding:5px 8px;text-align:center;
+  background:rgba(255,255,255,.07);border:1px solid var(--border);
+  border-radius:var(--r8);color:var(--t1);font-family:inherit;font-size:13px;font-weight:600;
+  outline:none;
+}
+.sp-num:focus{border-color:var(--violet-l)}
+.sp-select{
+  padding:6px 10px;background:rgba(255,255,255,.07);
+  border:1px solid var(--border);border-radius:var(--r8);
+  color:var(--t1);font-family:inherit;font-size:12px;outline:none;cursor:pointer;
+}
+.sp-range{flex:1;accent-color:var(--violet-l)}
+.swatch-row{display:flex;gap:6px}
+.swatch{
+  width:20px;height:20px;border-radius:50%;border:2px solid transparent;
+  cursor:pointer;transition:all .15s;
+}
+.swatch.on{border-color:var(--t1);box-shadow:0 0 0 2px var(--violet-m);transform:scale(1.1)}
+
+/* ════ MODAL ════════════════════════════════════════════════ */
+.modal-bg{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
 .modal-bg.open{display:flex}
-.modal{background:var(--glass-h);backdrop-filter:var(--blur-h);border:1px solid var(--border);
-  border-radius:var(--r32);padding:28px;box-shadow:var(--shadow-lg);width:100%;max-width:400px;
-  animation:modal-in .3s cubic-bezier(.34,1.56,.64,1)}
-@keyframes modal-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
-.modal-title{font-size:18px;font-weight:800;color:var(--t1);margin-bottom:6px}
-.modal-sub{font-size:13px;color:var(--t2);margin-bottom:20px;line-height:1.5}
-.modal-actions{display:flex;gap:10px;margin-top:20px}
-.modal-actions button{flex:1;padding:11px;border-radius:var(--pill);border:none;cursor:pointer;
-  font-family:inherit;font-size:13px;font-weight:700;transition:all .2s}
-.modal-cancel{background:rgba(0,0,0,0.06);color:var(--t2)}
-.modal-cancel:hover{background:rgba(0,0,0,0.10)}
-.modal-confirm{background:var(--red);color:#fff;box-shadow:0 3px 12px rgba(229,62,62,.3)}
-.modal-confirm:hover{transform:translateY(-1px)}
+.modal{
+  width:100%;max-width:380px;
+  background:var(--bg2);border:1px solid var(--border-h);
+  border-radius:var(--r24);padding:28px;box-shadow:var(--sh-lg);
+  animation:modal-in .3s var(--ease-spring);
+}
+@keyframes modal-in{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.modal-icon{
+  width:48px;height:48px;border-radius:var(--r16);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:14px;font-size:24px;
+}
+.modal h2{font-size:17px;font-weight:800;margin-bottom:5px}
+.modal p{font-size:13px;color:var(--t2);line-height:1.55;margin-bottom:20px}
+.modal-btns{display:flex;gap:10px}
+.modal-btns button{
+  flex:1;padding:11px;border-radius:var(--pill);border:none;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:700;transition:all .18s;
+}
+.mbtn-cancel{background:rgba(255,255,255,.07);color:var(--t2)}
+.mbtn-cancel:hover{background:rgba(255,255,255,.12)}
+.mbtn-confirm{background:var(--red);color:#fff;box-shadow:0 3px 12px rgba(245,83,61,.35)}
+.mbtn-confirm.blue{background:var(--blue);box-shadow:0 3px 12px rgba(59,130,246,.35)}
+.mbtn-confirm:hover{transform:translateY(-1px)}
 
-/* ── SCROLLBAR ────────────────────────────────────────── */
-::-webkit-scrollbar{width:4px;height:4px}
+/* ════ TOASTS ════════════════════════════════════════════════ */
+#toast-area{
+  position:fixed;top:62px;right:18px;z-index:9999;
+  display:flex;flex-direction:column;gap:7px;pointer-events:none;
+}
+.toast{
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg2);border:1px solid var(--border-h);
+  border-radius:var(--r16);padding:10px 14px;
+  box-shadow:var(--sh-md);min-width:210px;max-width:300px;
+  animation:toast-in .3s var(--ease-spring);pointer-events:none;
+}
+@keyframes toast-in{from{opacity:0;transform:translateX(16px) scale(.94)}to{opacity:1;transform:none}}
+.toast-ico{
+  width:30px;height:30px;border-radius:var(--r8);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.toast-ico svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
+.toast.ts .toast-ico{background:var(--green-m);color:var(--green)}
+.toast.tf .toast-ico{background:var(--red-m);color:var(--red)}
+.toast.tp .toast-ico{background:var(--yellow-m);color:var(--yellow)}
+.toast.tv .toast-ico{background:var(--violet-m);color:var(--violet-l)}
+.toast-body strong{display:block;font-size:13px;font-weight:700;color:var(--t1)}
+.toast-body span{font-size:11px;color:var(--t3)}
+
+/* ════ SCROLL ════════════════════════════════════════════════ */
+::-webkit-scrollbar{width:3px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:2px}
+::-webkit-scrollbar-thumb{background:var(--border-h);border-radius:2px}
 
-/* ── ANIMATIONS ───────────────────────────────────────── */
+/* ════ REDUCED MOTION ════════════════════════════════════════ */
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ════ RESPONSIVE ════════════════════════════════════════════ */
+@media (max-width:900px){
+  .mid-row{grid-template-columns:1fr;grid-template-rows:auto auto}
+  .right-col{flex-direction:row;flex-wrap:wrap}
+  .rcard{flex:1;min-width:200px}
 }
 </style>
 </head>
 <body>
 
-<!-- ══ AUTH OVERLAY ══════════════════════════════════════ -->
+<!-- ═══ AUTH ═══════════════════════════════════════════════ -->
 <div id="auth-overlay">
-  <div class="auth-wrap">
+  <div class="auth-card">
     <div class="auth-logo">WRP</div>
-    <div class="auth-tag">Wrestling Referee Pro</div>
-    <div class="auth-title">Connectez-vous pour accéder au dashboard d'arbitrage</div>
-    <button class="btn-google" id="btn-google" onclick="loginGoogle()">
+    <div class="auth-tagline">Wrestling Referee Pro</div>
+    <div class="auth-desc">Connectez-vous pour accéder au tableau de bord d'arbitrage</div>
+    <button class="auth-google" id="btn-google" onclick="loginGoogle()">
       <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908C16.658 12.075 17.64 10.767 17.64 9.2z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/></svg>
       Continuer avec Google
     </button>
-    <div class="auth-sep"><div class="auth-sep-l"></div><span class="auth-sep-t">ou</span><div class="auth-sep-l"></div></div>
-    <input class="ai" id="auth-email" type="email" placeholder="email@club.fr" autocomplete="email">
-    <input class="ai" id="auth-pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
-    <div class="auth-err" id="auth-err"></div>
-    <button class="btn-prim" id="btn-auth" onclick="loginEmail()">Se connecter</button>
-    <div class="auth-sw">Pas de compte ? <b onclick="toggleRegister()">Créer un compte</b></div>
+    <div class="auth-sep">ou</div>
+    <input class="auth-input" id="auth-email" type="email" placeholder="arbitre@club.fr" autocomplete="email" aria-label="Email">
+    <input class="auth-input" id="auth-pw" type="password" placeholder="Mot de passe" autocomplete="current-password" aria-label="Mot de passe">
+    <div class="auth-err" id="auth-err" role="alert" aria-live="polite"></div>
+    <button class="auth-submit" id="btn-auth" onclick="loginEmail()">Se connecter</button>
+    <div class="auth-switch">Pas de compte ? <b onclick="toggleRegister()">Créer un compte</b></div>
   </div>
 </div>
 
-<!-- ══ APP ═══════════════════════════════════════════════ -->
-<div id="app" style="display:none;flex-direction:row;min-height:100vh">
+<!-- ═══ APP ═══════════════════════════════════════════════ -->
+<div id="app">
 
   <!-- SIDEBAR -->
-  <nav class="sidebar">
-    <div class="sb-logo">WRP</div>
-    <div class="sb-sep"></div>
-    <button class="sb-btn active" onclick="showTab('match')" title="Match" aria-label="Match">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-      <span class="sb-tip">Match</span>
+  <nav class="sidebar" aria-label="Navigation principale">
+    <div class="sb-logo" aria-label="WRP">WRP</div>
+    <div class="sb-divider"></div>
+    <button class="sb-icon active" id="nav-match" onclick="navTo('match')" data-tip="Match" aria-label="Match">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
     </button>
-    <button class="sb-btn" onclick="showTab('cameras')" title="Caméras" aria-label="Caméras">
+    <button class="sb-icon" id="nav-cam" onclick="navTo('cam')" data-tip="Caméras" aria-label="Caméras">
       <svg viewBox="0 0 24 24"><rect x="2" y="7" width="15" height="10" rx="2"/><path d="m17 9 5-2v10l-5-2"/></svg>
-      <span class="sb-tip">Caméras</span>
     </button>
-    <button class="sb-btn" onclick="showTab('events')" title="Événements" aria-label="Événements">
+    <button class="sb-icon" id="nav-log" onclick="navTo('log')" data-tip="Événements" aria-label="Journal">
       <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-      <span class="sb-tip">Événements</span>
     </button>
-    <div class="sb-sep"></div>
-    <button class="sb-btn" onclick="openSettings()" title="Paramètres" aria-label="Paramètres">
+    <div class="sb-divider"></div>
+    <button class="sb-icon" onclick="openSettings()" data-tip="Paramètres" aria-label="Paramètres">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-      <span class="sb-tip">Paramètres</span>
     </button>
-    <div class="sb-bot">
-      <div class="sb-initials" id="sb-av" onclick="logout()" title="Se déconnecter" aria-label="Se déconnecter">?</div>
+    <div class="sb-bottom">
+      <div class="sb-avatar" id="sb-av" onclick="logout()" title="Se déconnecter" role="button" tabindex="0" aria-label="Se déconnecter">?</div>
     </div>
   </nav>
 
   <!-- MAIN -->
-  <div class="main">
+  <div class="page" role="main">
+
     <!-- TOPBAR -->
     <header class="topbar">
-      <span class="tb-section-title" id="tb-section">Match en cours</span>
-      <!-- Discipline tabs -->
-      <div class="disc-tabs">
-        <button class="dtab on" id="d-libre"   onclick="setDisc('libre')">Lutte Libre</button>
-        <button class="dtab"    id="d-greco"   onclick="setDisc('greco')">Gréco-Romaine</button>
-        <button class="dtab"    id="d-feminin" onclick="setDisc('feminin')">Féminine</button>
+      <h1 class="topbar-title" id="tb-title">Match en cours</h1>
+      <div class="disc-group" role="group" aria-label="Discipline">
+        <button class="d-tab on" id="d-libre"   onclick="setDisc('libre')"  >Lutte Libre</button>
+        <button class="d-tab"    id="d-greco"   onclick="setDisc('greco')"  >Gréco-Romaine</button>
+        <button class="d-tab"    id="d-feminin" onclick="setDisc('feminin')">Féminine</button>
       </div>
-      <!-- Session info -->
-      <div class="sid-chip" id="sid-chip" style="display:none">
-        Session <span class="sid-val" id="sid-val">—</span>
+      <div class="sess-chip" id="sess-chip" style="display:none" aria-live="polite">
+        <span class="sess-dot"></span>Session&nbsp;<span class="sess-id" id="sess-id">—</span>
       </div>
-      <!-- New session -->
-      <button class="btn-new" id="btn-new" onclick="newSession()">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        Nouvelle session
+      <button class="btn-new" id="btn-new" onclick="newSession()" aria-label="Créer une nouvelle session">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nouvelle session
       </button>
-      <!-- User -->
-      <div class="tb-user" onclick="logout()" title="Se déconnecter">
-        <div class="tb-user-av" id="tb-av">?</div>
-        <span class="tb-user-name" id="tb-name">—</span>
+      <div class="user-chip" onclick="logout()" role="button" tabindex="0" aria-label="Se déconnecter" title="Se déconnecter">
+        <div class="user-av" id="tb-av" aria-hidden="true">?</div>
+        <span class="user-name" id="tb-name">—</span>
       </div>
     </header>
 
-    <!-- CONTENT -->
-    <div class="content" id="main-content">
-
-      <!-- LEFT COL (score + video) -->
-      <div style="display:flex;flex-direction:column;gap:16px">
-
-        <!-- SCOREBOARD -->
-        <div class="score-card" id="score-card">
-          <div class="score-inner">
-            <!-- Rouge -->
-            <div class="score-half red-side" id="panel-r">
-              <div class="athlete-label r">ROUGE</div>
-              <input class="athlete-name-input" id="name-r" value="Athlète Rouge" placeholder="Nom" aria-label="Nom athlète rouge">
-              <div class="score-num r" id="score-r">0</div>
-              <div class="score-fouls" id="fouls-r-wrap">
-                <span style="font-size:9px;font-weight:600;letter-spacing:.5px;color:var(--t4);margin-right:2px">FAUTES</span>
-              </div>
-            </div>
-
-            <!-- Centre chrono -->
-            <div class="score-divider">
-              <div class="chrono-wrap">
-                <div class="chrono paused" id="chrono">3:00</div>
-                <div class="period-dots">
-                  <div class="pd on" id="pd1"></div>
-                  <div class="pd" id="pd2"></div>
-                </div>
-                <div class="period-label" id="period-label">Période 1</div>
-              </div>
-              <div id="winner-area"></div>
-            </div>
-
-            <!-- Bleu -->
-            <div class="score-half blue-side" id="panel-b">
-              <div class="athlete-label b">BLEU</div>
-              <input class="athlete-name-input" id="name-b" value="Athlète Bleu" placeholder="Nom" aria-label="Nom athlète bleu">
-              <div class="score-num b" id="score-b">0</div>
-              <div class="score-fouls" id="fouls-b-wrap">
-                <span style="font-size:9px;font-weight:600;letter-spacing:.5px;color:var(--t4);margin-right:2px">FAUTES</span>
-              </div>
+    <!-- TOP STRIP : SCOREBOARD -->
+    <div class="top-strip">
+      <div class="scoreboard" role="region" aria-label="Tableau de score">
+        <div class="sb-inner">
+          <!-- Rouge -->
+          <div class="half r-side" id="panel-r">
+            <span class="athlete-tag r">ROUGE</span>
+            <input class="athlete-name" id="name-r" value="Athlète Rouge" aria-label="Nom athlète rouge">
+            <div class="score-dig r" id="score-r" aria-live="polite" aria-label="Score Rouge">0</div>
+            <div class="foul-pips" id="fps-r">
+              <span class="foul-label">FAUTES</span>
             </div>
           </div>
-
-          <!-- Score action bar -->
-          <div class="score-actions">
-            <button class="sa r" onclick="addScore('r',1,'technique')" aria-label="+1 Rouge"><span class="sa-pts">+1</span><span class="sa-label">Rouge</span></button>
-            <button class="sa r" onclick="addScore('r',2,'technique')" aria-label="+2 Rouge"><span class="sa-pts">+2</span><span class="sa-label">Rouge</span></button>
-            <button class="sa r" onclick="addScore('r',4,'grand_tech')" aria-label="+4 Rouge"><span class="sa-pts">+4</span><span class="sa-label">Rouge</span></button>
-            <button class="sa r" onclick="addScore('r',5,'technique')" aria-label="+5 Rouge"><span class="sa-pts">+5</span><span class="sa-label">Rouge</span></button>
-            <div class="sa-div">
-              <button class="sa-mid-btn pin-r" onclick="requestPin('r')" aria-label="Tombé Rouge">🏅 Tombé R</button>
-              <button class="sa-mid-btn pin-b" onclick="requestPin('b')" aria-label="Tombé Bleu">🏅 Tombé B</button>
+          <!-- Centre -->
+          <div class="sb-center">
+            <div class="chrono paused" id="chrono" aria-live="off" aria-label="Chronomètre">3:00</div>
+            <div class="period-dots" aria-hidden="true">
+              <div class="pdot on" id="pd1"></div>
+              <div class="pdot"    id="pd2"></div>
             </div>
-            <button class="sa b" onclick="addScore('b',5,'technique')" aria-label="+5 Bleu"><span class="sa-pts">+5</span><span class="sa-label">Bleu</span></button>
-            <button class="sa b" onclick="addScore('b',4,'grand_tech')" aria-label="+4 Bleu"><span class="sa-pts">+4</span><span class="sa-label">Bleu</span></button>
-            <button class="sa b" onclick="addScore('b',2,'technique')" aria-label="+2 Bleu"><span class="sa-pts">+2</span><span class="sa-label">Bleu</span></button>
-            <button class="sa b" onclick="addScore('b',1,'technique')" aria-label="+1 Bleu"><span class="sa-pts">+1</span><span class="sa-label">Bleu</span></button>
+            <div class="period-txt" id="period-txt" aria-live="polite">Période 1</div>
+            <div id="winner-box" aria-live="assertive"></div>
           </div>
-        </div>
-
-        <!-- VIDEO SECTION -->
-        <div class="video-section">
-          <div class="vs-header">
-            <span class="vs-title">Flux Vidéo</span>
-            <div class="vs-controls">
-              <span style="font-size:11px;color:var(--t3);font-weight:500">Affichage :</span>
-              <!-- Layout selector -->
-              <div class="layout-sel" role="group" aria-label="Disposition des caméras">
-                <button class="ls-opt on" onclick="setLayout(4)" title="4 caméras" aria-label="4 caméras">
-                  <svg viewBox="0 0 14 14"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/></svg>
-                </button>
-                <button class="ls-opt" onclick="setLayout(2)" title="2 caméras" aria-label="2 caméras">
-                  <svg viewBox="0 0 14 14"><rect x="1" y="3" width="5" height="8" rx="1"/><rect x="8" y="3" width="5" height="8" rx="1"/></svg>
-                </button>
-                <button class="ls-opt" onclick="setLayout(1)" title="1 caméra" aria-label="1 caméra plein écran">
-                  <svg viewBox="0 0 14 14"><rect x="1" y="1" width="12" height="12" rx="1.5"/></svg>
-                </button>
-              </div>
-              <button class="vs-btn" id="mat-circle-btn" onclick="toggleMatCircle()" aria-pressed="false">⬤ Cercle tapis</button>
-              <button class="vs-btn" onclick="toggleSkeletons()" id="skel-btn" aria-pressed="false">◈ Squelettes</button>
-            </div>
-          </div>
-          <div class="video-grid layout-4" id="vgrid">
-            <div class="vcell" id="cell-0" onclick="setFeatured(0)" role="button" aria-label="Sélectionner caméra 1">
-              <div class="mat-circle" id="mat-0" style="width:75%;height:75%"></div>
-              <div class="zone-badge" id="zone-0">⚠ HORS TAPIS</div>
-              <div class="vph">
-                <div class="vph-skeleton" style="position:absolute;inset:0;border-radius:var(--r18)"></div>
-                <div style="position:relative;z-index:1;text-align:center">
-                  <div class="vph-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="15" height="10" rx="2"/><path d="m17 9 5-2v10l-5-2"/></svg></div>
-                  <div class="vph-name">Caméra 1 — Face</div>
-                  <div class="vph-wait">En attente de connexion…</div>
-                </div>
-              </div>
-              <button class="vcell-select-btn" onclick="event.stopPropagation();setFeatured(0)">Afficher seule</button>
-            </div>
-            <div class="vcell" id="cell-1" onclick="setFeatured(1)" role="button" aria-label="Sélectionner caméra 2">
-              <div class="mat-circle" id="mat-1" style="width:75%;height:75%"></div>
-              <div class="zone-badge" id="zone-1">⚠ HORS TAPIS</div>
-              <div class="vph">
-                <div class="vph-skeleton" style="position:absolute;inset:0;border-radius:var(--r18)"></div>
-                <div style="position:relative;z-index:1;text-align:center">
-                  <div class="vph-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="15" height="10" rx="2"/><path d="m17 9 5-2v10l-5-2"/></svg></div>
-                  <div class="vph-name">Caméra 2 — Côté</div>
-                  <div class="vph-wait">En attente de connexion…</div>
-                </div>
-              </div>
-              <button class="vcell-select-btn" onclick="event.stopPropagation();setFeatured(1)">Afficher seule</button>
-            </div>
-            <div class="vcell" id="cell-2" onclick="setFeatured(2)" role="button" aria-label="Sélectionner caméra 3">
-              <div class="mat-circle" id="mat-2" style="width:75%;height:75%"></div>
-              <div class="zone-badge" id="zone-2">⚠ HORS TAPIS</div>
-              <div class="vph">
-                <div class="vph-skeleton" style="position:absolute;inset:0;border-radius:var(--r18)"></div>
-                <div style="position:relative;z-index:1;text-align:center">
-                  <div class="vph-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="15" height="10" rx="2"/><path d="m17 9 5-2v10l-5-2"/></svg></div>
-                  <div class="vph-name">Caméra 3 — Dessus</div>
-                  <div class="vph-wait">En attente de connexion…</div>
-                </div>
-              </div>
-              <button class="vcell-select-btn" onclick="event.stopPropagation();setFeatured(2)">Afficher seule</button>
-            </div>
-            <div class="vcell" id="cell-3" onclick="setFeatured(3)" role="button" aria-label="Sélectionner caméra 4">
-              <div class="mat-circle" id="mat-3" style="width:75%;height:75%"></div>
-              <div class="zone-badge" id="zone-3">⚠ HORS TAPIS</div>
-              <div class="vph">
-                <div class="vph-skeleton" style="position:absolute;inset:0;border-radius:var(--r18)"></div>
-                <div style="position:relative;z-index:1;text-align:center">
-                  <div class="vph-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="15" height="10" rx="2"/><path d="m17 9 5-2v10l-5-2"/></svg></div>
-                  <div class="vph-name">Caméra 4 — Arrière</div>
-                  <div class="vph-wait">En attente de connexion…</div>
-                </div>
-              </div>
-              <button class="vcell-select-btn" onclick="event.stopPropagation();setFeatured(3)">Afficher seule</button>
+          <!-- Bleu -->
+          <div class="half b-side" id="panel-b">
+            <span class="athlete-tag b">BLEU</span>
+            <input class="athlete-name" id="name-b" value="Athlète Bleu" aria-label="Nom athlète bleu">
+            <div class="score-dig b" id="score-b" aria-live="polite" aria-label="Score Bleu">0</div>
+            <div class="foul-pips" id="fps-b">
+              <span class="foul-label">FAUTES</span>
             </div>
           </div>
         </div>
+        <!-- Score action bar -->
+        <div class="score-bar" role="group" aria-label="Ajouter des points">
+          <button class="sbar-btn r" onclick="addScore('r',1,'technique')" aria-label="+1 Rouge"><span class="sbar-pts r">+1</span><span class="sbar-lbl">Rouge</span></button>
+          <button class="sbar-btn r" onclick="addScore('r',2,'technique')" aria-label="+2 Rouge"><span class="sbar-pts r">+2</span><span class="sbar-lbl">Rouge</span></button>
+          <button class="sbar-btn r" onclick="addScore('r',4,'grand_tech')" aria-label="+4 Rouge"><span class="sbar-pts r">+4</span><span class="sbar-lbl">Rouge</span></button>
+          <button class="sbar-btn r" onclick="addScore('r',5,'technique')" aria-label="+5 Rouge"><span class="sbar-pts r">+5</span><span class="sbar-lbl">Rouge</span></button>
+          <div class="sbar-center">
+            <button class="pin-btn r" onclick="askPin('r')" aria-label="Tombé Rouge">🏅 Tombé Rouge</button>
+            <button class="pin-btn b" onclick="askPin('b')" aria-label="Tombé Bleu">🏅 Tombé Bleu</button>
+          </div>
+          <button class="sbar-btn b" onclick="addScore('b',5,'technique')" aria-label="+5 Bleu"><span class="sbar-pts b">+5</span><span class="sbar-lbl">Bleu</span></button>
+          <button class="sbar-btn b" onclick="addScore('b',4,'grand_tech')" aria-label="+4 Bleu"><span class="sbar-pts b">+4</span><span class="sbar-lbl">Bleu</span></button>
+          <button class="sbar-btn b" onclick="addScore('b',2,'technique')" aria-label="+2 Bleu"><span class="sbar-pts b">+2</span><span class="sbar-lbl">Bleu</span></button>
+          <button class="sbar-btn b" onclick="addScore('b',1,'technique')" aria-label="+1 Bleu"><span class="sbar-pts b">+1</span><span class="sbar-lbl">Bleu</span></button>
+        </div>
+      </div>
+    </div>
 
-      </div><!-- /left col -->
+    <!-- MID ROW : VIDEO + CONTROLS -->
+    <div class="mid-row">
 
-      <!-- RIGHT COLUMN -->
+      <!-- VIDEO PANEL -->
+      <div class="video-panel" aria-label="Flux vidéo">
+        <div class="vp-header">
+          <span class="vp-title">Flux Vidéo</span>
+          <div class="vp-actions">
+            <!-- Layout selector -->
+            <div class="grid-sel" role="group" aria-label="Disposition caméras">
+              <button class="gl-opt on" onclick="setLayout(4)" title="4 caméras" aria-label="4 caméras">
+                <svg viewBox="0 0 12 12"><rect x="0" y="0" width="5" height="5" rx=".8"/><rect x="7" y="0" width="5" height="5" rx=".8"/><rect x="0" y="7" width="5" height="5" rx=".8"/><rect x="7" y="7" width="5" height="5" rx=".8"/></svg>
+              </button>
+              <button class="gl-opt" onclick="setLayout(2)" title="2 caméras" aria-label="2 caméras">
+                <svg viewBox="0 0 12 12"><rect x="0" y="2" width="5" height="8" rx=".8"/><rect x="7" y="2" width="5" height="8" rx=".8"/></svg>
+              </button>
+              <button class="gl-opt" onclick="setLayout(1)" title="1 caméra" aria-label="1 caméra">
+                <svg viewBox="0 0 12 12"><rect x="0" y="0" width="12" height="12" rx="1.5"/></svg>
+              </button>
+            </div>
+            <button class="vp-btn" id="mat-btn" onclick="toggleMat()" aria-pressed="false">⬤ Tapis</button>
+            <button class="vp-btn on" id="skel-btn" onclick="toggleSkel()" aria-pressed="true">◈ Squelettes</button>
+          </div>
+        </div>
+        <div class="vgrid l-4" id="vgrid">
+          <!-- 4 camera cells generated here -->
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
       <div class="right-col">
 
         <!-- QR + Connexion -->
-        <div class="pcard">
-          <div class="pcard-head"><span class="pcard-title">Connexion Caméras</span></div>
-          <div class="pcard-body">
+        <div class="rcard">
+          <div class="rcard-head"><span class="rcard-title">Connexion Caméras</span></div>
+          <div class="rcard-body">
             <div class="qr-wrap">
-              <div class="qr-frame" id="qr-box"><div class="qr-ph">Créez une session<br>pour afficher le QR Code</div></div>
-              <div class="qr-sid" id="qr-sid" style="display:none">—</div>
+              <div class="qr-frame" id="qr-box"><div class="qr-ph-txt">Créez une session pour afficher le QR Code</div></div>
+              <div class="qr-sid" id="qr-sid"></div>
               <div class="qr-hint">Scannez avec l'appareil photo.<br>Zéro compte requis.</div>
             </div>
           </div>
-          <div class="phone-list" id="phone-list">
-            <div class="prow"><svg style="width:13px;height:13px;stroke:currentColor;fill:none;flex-shrink:0" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>En attente de caméras…<div class="prowdot"></div></div>
+          <div class="phone-list" id="phone-list" aria-live="polite">
+            <div class="prow"><svg style="width:12px;height:12px;stroke:currentColor;fill:none;flex-shrink:0" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>En attente de caméras…<div class="prow-dot"></div></div>
           </div>
         </div>
 
         <!-- Contrôles match -->
-        <div class="pcard">
-          <div class="pcard-head"><span class="pcard-title">Contrôle du Match</span></div>
-          <div class="pcard-body">
-            <div class="ctrl-wrap">
-              <button class="ctrl-btn cb-start" id="btn-start" onclick="startMatch()" disabled aria-label="Démarrer le match">
+        <div class="rcard">
+          <div class="rcard-head"><span class="rcard-title">Contrôle du Match</span></div>
+          <div class="rcard-body">
+            <div class="ctrl-col">
+              <button class="ctrl-btn btn-start" id="btn-start" onclick="startMatch()" disabled aria-label="Démarrer">
                 <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>Démarrer
               </button>
-              <button class="ctrl-btn cb-pause" id="btn-pause" onclick="pauseMatch()" disabled aria-label="Pause">
+              <button class="ctrl-btn btn-pause" id="btn-pause" onclick="pauseMatch()" disabled aria-label="Pause">
                 <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" fill="currentColor" stroke="none"/></svg>Pause
               </button>
-              <button class="ctrl-btn cb-reset" onclick="resetMatch()" aria-label="Réinitialiser">
+              <button class="ctrl-btn btn-reset" onclick="resetMatch()" aria-label="Réinitialiser">
                 <svg viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>Réinitialiser
               </button>
             </div>
-            <!-- Passivité -->
-            <div class="passiv-wrap" id="passiv-wrap">
-              <div class="passiv-label"><span id="passiv-ath">Passivité Rouge</span><span id="passiv-time">0s</span></div>
+            <div class="passiv-box" id="passiv-box" aria-live="polite">
+              <div class="passiv-top">
+                <span id="passiv-lbl">Passivité Rouge</span>
+                <span id="passiv-sec">0s</span>
+              </div>
               <div class="passiv-bar"><div class="passiv-fill" id="passiv-fill"></div></div>
             </div>
           </div>
         </div>
 
-        <!-- Fautes & Tombés -->
-        <div class="pcard">
-          <div class="pcard-head"><span class="pcard-title">Sanctions</span></div>
-          <div class="pcard-body">
-            <div class="foul-row">
+        <!-- Sanctions -->
+        <div class="rcard">
+          <div class="rcard-head"><span class="rcard-title">Sanctions</span></div>
+          <div class="rcard-body">
+            <div class="foul-grid">
               <button class="fbtn fr" onclick="applyFoul('r')" aria-label="Faute Rouge">
-                <span>⚠ Faute Rouge</span><span class="fbtn-label">+1 pt Bleu</span>
+                <span>Faute Rouge</span><span class="fbtn-sub">+1 pt Bleu</span>
               </button>
               <button class="fbtn fb" onclick="applyFoul('b')" aria-label="Faute Bleu">
-                <span>⚠ Faute Bleu</span><span class="fbtn-label">+1 pt Rouge</span>
+                <span>Faute Bleu</span><span class="fbtn-sub">+1 pt Rouge</span>
               </button>
-              <button class="fbtn fy" onclick="applyPassivity('r')" aria-label="Passivité Rouge">
-                <span>⏱ Passivité R</span><span class="fbtn-label">Avertissement</span>
+              <button class="fbtn fy" onclick="applyPassiv('r')" aria-label="Passivité Rouge">
+                <span>Passivité R</span><span class="fbtn-sub">Chrono 30s</span>
               </button>
-              <button class="fbtn fy" onclick="applyPassivity('b')" aria-label="Passivité Bleu">
-                <span>⏱ Passivité B</span><span class="fbtn-label">Avertissement</span>
+              <button class="fbtn fy" onclick="applyPassiv('b')" aria-label="Passivité Bleu">
+                <span>Passivité B</span><span class="fbtn-sub">Chrono 30s</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Événements log -->
-        <div class="pcard">
-          <div class="pcard-head"><span class="pcard-title">Journal d'Événements</span>
-            <button style="font-size:10px;font-weight:600;color:var(--t3);background:transparent;border:none;cursor:pointer;padding:2px 6px;border-radius:6px" onclick="document.getElementById('elog-wrap').innerHTML=''">Effacer</button>
+        <!-- Journal -->
+        <div class="rcard">
+          <div class="rcard-head">
+            <span class="rcard-title">Journal</span>
+            <button style="font-size:10px;font-weight:600;color:var(--t3);background:transparent;border:none;cursor:pointer" onclick="document.getElementById('elog').innerHTML=''" aria-label="Effacer le journal">Effacer</button>
           </div>
-          <div class="pcard-body" style="padding-top:0">
-            <div class="elog-wrap" id="elog-wrap">
+          <div class="rcard-body" style="padding-top:0">
+            <div class="elog" id="elog" role="log" aria-label="Journal des événements">
               <div class="eitem s"><span>Système prêt</span><span class="etime">–</span></div>
             </div>
           </div>
         </div>
 
-      </div><!-- /right col -->
-    </div><!-- /content -->
-  </div><!-- /main -->
+      </div><!-- /right-col -->
+    </div><!-- /mid-row -->
+  </div><!-- /page -->
 </div><!-- /app -->
 
-<!-- ══ SETTINGS PANEL ════════════════════════════════════ -->
-<div id="settings-panel">
-  <div class="settings-head">
-    <span class="settings-title">Paramètres</span>
-    <button class="settings-close" onclick="closeSettings()" aria-label="Fermer">
+<!-- ═══ SETTINGS PANEL ═════════════════════════════════════ -->
+<aside id="settings-panel" aria-label="Paramètres" role="complementary">
+  <div class="sp-head">
+    <span class="sp-title">Paramètres</span>
+    <button class="sp-close" onclick="closeSettings()" aria-label="Fermer les paramètres">
       <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
   </div>
-  <div class="settings-body">
-
-    <div class="sset-group">
-      <div class="sset-group-title">Match</div>
-      <div class="sset-row">
-        <div><div class="sset-label">Durée d'une période</div><div class="sset-sub">En secondes</div></div>
-        <input class="sset-num" id="set-duration" type="number" value="180" min="60" max="600" step="30" onchange="updateSetting('duration',this.value)" aria-label="Durée période">
+  <div class="sp-body">
+    <div class="sp-group">
+      <div class="sp-group-title">Match</div>
+      <div class="sp-row">
+        <div><div class="sp-label">Durée période (s)</div></div>
+        <input class="sp-num" id="cfg-dur" type="number" value="180" min="60" max="600" step="30" onchange="cfg.duration=+this.value" aria-label="Durée période">
       </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Pause inter-période</div><div class="sset-sub">En secondes</div></div>
-        <input class="sset-num" id="set-pause" type="number" value="30" min="15" max="120" step="5" onchange="updateSetting('pause',this.value)" aria-label="Pause inter-période">
+      <div class="sp-row">
+        <div><div class="sp-label">Pause inter-période (s)</div></div>
+        <input class="sp-num" id="cfg-pause" type="number" value="30" min="10" max="120" step="5" onchange="cfg.pause=+this.value" aria-label="Pause inter-période">
       </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Seuil supériorité technique</div><div class="sset-sub">Différence de points</div></div>
-        <input class="sset-num" id="set-threshold" type="number" value="10" min="5" max="15" onchange="updateSetting('threshold',this.value)" aria-label="Seuil supériorité">
+      <div class="sp-row">
+        <div><div class="sp-label">Seuil supériorité</div><div class="sp-sub">Points d'écart</div></div>
+        <input class="sp-num" id="cfg-thr" type="number" value="10" min="5" max="15" onchange="cfg.threshold=+this.value" aria-label="Seuil supériorité technique">
       </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Annonce vocale TTS</div><div class="sset-sub">Synthèse vocale FR</div></div>
-        <button class="toggle on" id="tog-tts" onclick="toggleSetting('tts')" role="switch" aria-checked="true" aria-label="Activer annonce vocale"></button>
+      <div class="sp-row">
+        <div><div class="sp-label">Annonce vocale</div></div>
+        <button class="tog on" id="tog-tts" onclick="togCfg('tts')" role="switch" aria-checked="true" aria-label="Annonce vocale"></button>
       </div>
-    </div>
-
-    <div class="sset-group">
-      <div class="sset-group-title">Affichage Vidéo</div>
-      <div class="sset-row">
-        <div><div class="sset-label">Cercle du tapis</div><div class="sset-sub">Alerte si hors zone</div></div>
-        <button class="toggle" id="tog-mat" onclick="toggleSetting('mat')" role="switch" aria-checked="false" aria-label="Afficher cercle tapis"></button>
-      </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Alerte sortie de tapis</div><div class="sset-sub">Flash rouge + son</div></div>
-        <button class="toggle on" id="tog-zone" onclick="toggleSetting('zone')" role="switch" aria-checked="true" aria-label="Alerte sortie zone"></button>
-      </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Squelettes IA</div><div class="sset-sub">Overlay pose MediaPipe</div></div>
-        <button class="toggle on" id="tog-skel" onclick="toggleSetting('skel')" role="switch" aria-checked="true" aria-label="Afficher squelettes IA"></button>
-      </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Taille cercle tapis</div><div class="sset-sub">En % de la vue</div></div>
-        <input type="range" class="sset-range" min="40" max="95" value="75" id="set-mat-size" oninput="updateMatSize(this.value)" aria-label="Taille cercle tapis">
+      <div class="sp-row">
+        <div><div class="sp-label">Son des actions</div></div>
+        <button class="tog on" id="tog-sound" onclick="togCfg('sound')" role="switch" aria-checked="true" aria-label="Son des actions"></button>
       </div>
     </div>
 
-    <div class="sset-group">
-      <div class="sset-group-title">Personnalisation</div>
-      <div class="sset-row">
-        <div><div class="sset-label">Thème</div></div>
-        <select class="sset-select" id="set-theme" onchange="applyTheme(this.value)" aria-label="Thème">
-          <option value="light">Clair (Glassmorphism)</option>
-          <option value="dark">Sombre</option>
-          <option value="sport">Sport</option>
-        </select>
+    <div class="sp-group">
+      <div class="sp-group-title">Vidéo & IA</div>
+      <div class="sp-row">
+        <div><div class="sp-label">Cercle du tapis</div><div class="sp-sub">Alerte si hors zone</div></div>
+        <button class="tog" id="tog-mat" onclick="togCfg('mat');toggleMat()" role="switch" aria-checked="false" aria-label="Cercle tapis"></button>
       </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Accent couleur</div></div>
-        <div class="sset-colors" role="group" aria-label="Couleur accent">
-          <div class="swatch on" style="background:#6d51f5" onclick="setAccent('#6d51f5','swatch-v')" title="Violet" id="swatch-v"></div>
-          <div class="swatch" style="background:#2563eb" onclick="setAccent('#2563eb','swatch-b')" title="Bleu" id="swatch-b"></div>
-          <div class="swatch" style="background:#059669" onclick="setAccent('#059669','swatch-g')" title="Vert" id="swatch-g"></div>
-          <div class="swatch" style="background:#dc2626" onclick="setAccent('#dc2626','swatch-r')" title="Rouge" id="swatch-r"></div>
-          <div class="swatch" style="background:#d97706" onclick="setAccent('#d97706','swatch-o')" title="Orange" id="swatch-o"></div>
+      <div class="sp-row">
+        <div><div class="sp-label">Squelettes IA</div><div class="sp-sub">Overlay MediaPipe</div></div>
+        <button class="tog on" id="tog-skel" onclick="togCfg('skel');toggleSkel()" role="switch" aria-checked="true" aria-label="Squelettes IA"></button>
+      </div>
+      <div class="sp-row">
+        <div><div class="sp-label">Alerte sortie zone</div></div>
+        <button class="tog on" id="tog-zone" onclick="togCfg('zone')" role="switch" aria-checked="true" aria-label="Alerte sortie zone"></button>
+      </div>
+      <div class="sp-row">
+        <div><div class="sp-label">Taille cercle tapis</div></div>
+        <input type="range" class="sp-range" id="cfg-mats" min="40" max="92" value="75" oninput="setMatSize(this.value)" aria-label="Taille cercle tapis">
+      </div>
+    </div>
+
+    <div class="sp-group">
+      <div class="sp-group-title">Apparence</div>
+      <div class="sp-row">
+        <div><div class="sp-label">Couleur accent</div></div>
+        <div class="swatch-row" role="group" aria-label="Couleur d'accent">
+          <div class="swatch on" style="background:#7c3aed" onclick="setAccent('#7c3aed',0)" id="sw0" title="Violet"></div>
+          <div class="swatch" style="background:#2563eb" onclick="setAccent('#2563eb',1)" id="sw1" title="Bleu"></div>
+          <div class="swatch" style="background:#059669" onclick="setAccent('#059669',2)" id="sw2" title="Vert"></div>
+          <div class="swatch" style="background:#dc2626" onclick="setAccent('#dc2626',3)" id="sw3" title="Rouge"></div>
+          <div class="swatch" style="background:#d97706" onclick="setAccent('#d97706',4)" id="sw4" title="Orange"></div>
         </div>
       </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Son des touches</div><div class="sset-sub">Bip sur action score</div></div>
-        <button class="toggle on" id="tog-sound" onclick="toggleSetting('sound')" role="switch" aria-checked="true" aria-label="Son des touches"></button>
+    </div>
+
+    <div class="sp-group">
+      <div class="sp-group-title">Session</div>
+      <div class="sp-row">
+        <div><div class="sp-label">Copier URL caméra</div></div>
+        <button class="vp-btn" onclick="copyURL()" aria-label="Copier l'URL de la caméra">Copier</button>
       </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Alertes vibrantes</div><div class="sset-sub">Sur les téléphones</div></div>
-        <button class="toggle on" id="tog-haptic" onclick="toggleSetting('haptic')" role="switch" aria-checked="true" aria-label="Alertes vibrantes"></button>
+      <div class="sp-row">
+        <div><div class="sp-label">Exporter CSV</div></div>
+        <button class="vp-btn" onclick="exportCSV()" aria-label="Exporter les événements en CSV">CSV</button>
+      </div>
+      <div class="sp-row" style="margin-top:8px">
+        <div><div class="sp-label" style="color:var(--red)">Terminer session</div></div>
+        <button class="vp-btn" style="color:var(--red);border-color:rgba(245,83,61,.35)" onclick="endSession()" aria-label="Terminer la session">Terminer</button>
       </div>
     </div>
 
-    <div class="sset-group">
-      <div class="sset-group-title">Session</div>
-      <div class="sset-row">
-        <div><div class="sset-label">URL de streaming</div></div>
-        <button class="vs-btn" onclick="copyStreamURL()" aria-label="Copier l'URL de stream">Copier URL</button>
-      </div>
-      <div class="sset-row">
-        <div><div class="sset-label">Exporter journal</div><div class="sset-sub">CSV des événements</div></div>
-        <button class="vs-btn" onclick="exportEvents()" aria-label="Exporter événements">Exporter CSV</button>
-      </div>
-      <div class="sset-row">
-        <div><div class="sset-label" style="color:var(--red)">Terminer la session</div></div>
-        <button class="vs-btn" style="color:var(--red);border-color:var(--red-b)" onclick="endSession()" aria-label="Terminer session">Terminer</button>
-      </div>
+    <div style="font-size:10px;color:var(--t3);line-height:1.7;padding-top:4px">
+      <b style="color:var(--t2)">Raccourcis clavier :</b><br>
+      <kbd style="background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px">Espace</kbd> Démarrer/Pause<br>
+      <kbd style="background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px">,</kbd> +1 Rouge &nbsp;
+      <kbd style="background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px">.</kbd> +1 Bleu<br>
+      <kbd style="background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px">S</kbd> Paramètres &nbsp;
+      <kbd style="background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px">Échap</kbd> Fermer
     </div>
 
   </div>
-</div>
+</aside>
 
-<!-- ══ PIN CONFIRMATION MODAL ════════════════════════════ -->
-<div class="modal-bg" id="pin-modal">
+<!-- ═══ PIN MODAL ══════════════════════════════════════════ -->
+<div class="modal-bg" id="pin-modal" aria-modal="true" role="dialog" aria-labelledby="pin-modal-title">
   <div class="modal">
-    <div class="modal-title" id="pin-modal-title">Confirmer le Tombé</div>
-    <div class="modal-sub" id="pin-modal-sub">L'arbitre confirme le tombé. Cela mettra fin au match.</div>
-    <div class="modal-actions">
-      <button class="modal-cancel" onclick="closePinModal()">Annuler</button>
-      <button class="modal-confirm" id="pin-modal-confirm" onclick="confirmPin()">Confirmer le Tombé 🏅</button>
+    <div class="modal-icon" id="pin-modal-icon" style="background:var(--red-m)">🏅</div>
+    <h2 id="pin-modal-title">Confirmer le Tombé</h2>
+    <p id="pin-modal-desc">L'arbitre confirme le tombé. Cela met fin au match immédiatement.</p>
+    <div class="modal-btns">
+      <button class="mbtn-cancel" onclick="closeModal('pin-modal')">Annuler</button>
+      <button class="mbtn-confirm" id="pin-modal-ok" onclick="confirmPin()">Confirmer 🏅</button>
     </div>
   </div>
 </div>
 
-<!-- ══ TOASTS ════════════════════════════════════════════ -->
-<div class="toast-area" id="toast-area"></div>
+<!-- ═══ TOASTS ══════════════════════════════════════════════ -->
+<div id="toast-area" aria-live="polite" aria-atomic="false"></div>
 
-<!-- ══ SCRIPTS ══════════════════════════════════════════ -->
+<!-- ═══ SCRIPTS ═════════════════════════════════════════════ -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -896,12 +1092,29 @@ body::after{width:500px;height:500px;bottom:-80px;right:-80px;
 
 <script>
 'use strict';
-/* ════════════════════════════════════════════════════════════
-   WRP v3 — Dashboard PC
-   Toutes les fonctions globales pour onclick
-════════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   WRP v3 — PC Dashboard
+   Fonctionnalités :
+   • Auth Firebase (email + Google)
+   • Session persistante (localStorage + RTDB)
+   • WebRTC: réception flux vidéo des téléphones
+   • Squelettes MediaPipe dessinés sur canvas (côté PC)
+   • Cercle tapis + alerte de zone
+   • Chrono, score, fautes, passivité, tombé
+   • TTS multicast, son, export CSV
+   • Paramètres persistants
+   ══════════════════════════════════════════════════════════ */
 
-// ── Firebase ─────────────────────────────────────────────
+/* ── Sécurité : rate-limiting local des actions score ── */
+const ACTION_COOLDOWN_MS = 300;
+const _actionTs = {};
+function canAct(key) {
+  const now = Date.now();
+  if (now - (_actionTs[key]||0) < ACTION_COOLDOWN_MS) return false;
+  _actionTs[key] = now; return true;
+}
+
+/* ── Firebase ── */
 firebase.initializeApp({
   apiKey:"AIzaSyCOKKMlKBWpb46zKv5rmMsYWgkMaD9MLmg",
   authDomain:"wrpv-adae0.firebaseapp.com",
@@ -909,435 +1122,592 @@ firebase.initializeApp({
   projectId:"wrpv-adae0",storageBucket:"wrpv-adae0.firebasestorage.app",
   messagingSenderId:"134828120935",appId:"1:134828120935:web:5182a34a497e38a819adc2"
 });
-const auth=firebase.auth(), db=firebase.firestore(), rtdb=firebase.database();
+const fAuth = firebase.auth();
+const fDb   = firebase.firestore();
+const fRtdb = firebase.database();
 
-// ── Paramètres ────────────────────────────────────────────
-const cfg={
+/* ── Config (persistée) ── */
+const CFG_KEY = 'wrp_cfg_v3';
+const cfg = Object.assign({
   duration:180, pause:30, threshold:10,
-  tts:true, mat:false, zone:true, skel:true,
-  sound:true, haptic:true,
-  matSize:75, theme:'light', accent:'#6d51f5'
-};
+  tts:true, sound:true, mat:false, skel:true, zone:true,
+  matSize:75, accent:'#7c3aed'
+}, JSON.parse(localStorage.getItem(CFG_KEY)||'{}'));
+function saveCfg(){ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
 
-// ── État match ────────────────────────────────────────────
-let sessionId=null,matchId=null,disc='libre';
+/* ── État match ── */
+let SID=null, MID=null, disc='libre';
 let sR=0,sB=0,fR=0,fB=0,period=1,chrono=cfg.duration;
-let running=false,over=false;
-let timer=null,phoneSub=null,ttsSub=null;
+let running=false, over=false;
+let _timer=null, _phoneSub=null, _ttsSub=null;
 const evts=[];
-const peers={};
-const APP_URL=window.location.origin+window.location.pathname.replace(/[^/]*$/,'');
+const peers={};  // deviceId → RTCPeerConnection
+const cellStreams={}; // cellIndex → {stream,canvas,ctx}
+const APP_URL = window.location.origin + window.location.pathname.replace(/[^/]*$/,'');
 
-// ── Zone detection (par caméra) ───────────────────────────
-const zoneAlerts={0:false,1:false,2:false,3:false};
+/* ── Zone ── */
+const zoneOn = {0:false,1:false,2:false,3:false};
 
-// ── Passivité ─────────────────────────────────────────────
-let passivTimer=null,passivSeconds=0,passivAthlete=null;
+/* ── Passivité ── */
+let _passivTimer=null, passivSec=0, passivAth=null;
 
-// ── Layout / Vue ──────────────────────────────────────────
-let currentLayout=4,featuredCell=null;
-let showMat=false,showSkel=true;
+/* ── Layout ── */
+let layout=4, featCell=null, showMat=false, showSkel=true;
 
-// ── PIN confirmation ──────────────────────────────────────
+/* ── PIN ── */
 let pendingPin=null;
 
-/* ════ AUTH ════════════════════════════════════════════════ */
-let isRegister=false;
+/* ══════════════════════════════════════════════════════════
+   INIT — génère les 4 cellules vidéo
+══════════════════════════════════════════════════════════ */
+(function buildGrid(){
+  const ROLES=['Face','Côté','Dessus','Arrière'];
+  const grid = document.getElementById('vgrid');
+  grid.innerHTML = '';
+  for(let i=0;i<4;i++){
+    const div = document.createElement('div');
+    div.className = 'vcell';
+    div.id = 'cell-'+i;
+    div.setAttribute('role','button');
+    div.setAttribute('aria-label','Caméra '+(i+1));
+    div.onclick = () => setFeatured(i);
+    div.innerHTML = `
+      <div class="mat-ring" id="mat-${i}" style="width:${cfg.matSize}%;height:${cfg.matSize}%"></div>
+      <div class="zone-badge" id="zb-${i}">⚠ HORS TAPIS</div>
+      <div class="cell-ph" id="ph-${i}">
+        <div class="cell-shimmer"></div>
+        <div style="position:relative;z-index:1;text-align:center">
+          <div class="cell-ph-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="15" height="10" rx="2"/><path d="m17 9 5-2v10l-5-2"/></svg></div>
+          <div class="cell-ph-name">Caméra ${i+1} — ${ROLES[i]}</div>
+          <div class="cell-ph-wait">En attente de connexion…</div>
+        </div>
+      </div>
+      <button class="solo-btn" onclick="event.stopPropagation();setFeatured(${i})" aria-label="Afficher seule">Seule</button>`;
+    grid.appendChild(div);
+  }
+})();
+
+/* ══════════════════════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════════════════════ */
+let isReg = false;
 function toggleRegister(){
-  isRegister=!isRegister;
-  document.getElementById('btn-auth').textContent=isRegister?'Créer le compte':'Se connecter';
+  isReg=!isReg;
+  document.getElementById('btn-auth').textContent=isReg?'Créer le compte':'Se connecter';
   document.getElementById('auth-err').textContent='';
 }
 function loginGoogle(){
-  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>authErr(e.message));
+  document.getElementById('btn-google').disabled=true;
+  fAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+    .catch(e=>{setAuthErr(e.message);document.getElementById('btn-google').disabled=false;});
 }
 function loginEmail(){
-  const em=document.getElementById('auth-email').value.trim();
-  const pw=document.getElementById('auth-pw').value;
-  if(!em||!pw){authErr('Remplissez tous les champs');return;}
+  const em = document.getElementById('auth-email').value.trim();
+  const pw = document.getElementById('auth-pw').value;
+  if(!em||!pw){setAuthErr('Email et mot de passe requis.');return;}
+  if(pw.length<6){setAuthErr('Mot de passe trop court (min 6 car.)');return;}
   document.getElementById('btn-auth').disabled=true;
-  const fn=isRegister?auth.createUserWithEmailAndPassword(em,pw):auth.signInWithEmailAndPassword(em,pw);
-  fn.catch(e=>{authErr(friendlyErr(e.code));document.getElementById('btn-auth').disabled=false;});
+  const fn = isReg ? fAuth.createUserWithEmailAndPassword(em,pw) : fAuth.signInWithEmailAndPassword(em,pw);
+  fn.catch(e=>{setAuthErr(mapErr(e.code));document.getElementById('btn-auth').disabled=false;});
 }
-function authErr(m){document.getElementById('auth-err').textContent=m;}
-function friendlyErr(c){
-  return{'auth/user-not-found':'Aucun compte.','auth/wrong-password':'Mot de passe incorrect.',
-    'auth/invalid-credential':'Identifiants incorrects.','auth/email-already-in-use':'Email déjà utilisé.',
-    'auth/weak-password':'Mot de passe trop faible.','auth/too-many-requests':'Trop de tentatives.'}[c]||c;
-}
-function logout(){
-  if(!confirm('Se déconnecter ?')) return;
-  auth.signOut();
-}
+function setAuthErr(m){document.getElementById('auth-err').textContent=m;}
+function mapErr(c){return({'auth/user-not-found':'Aucun compte avec cet email.','auth/wrong-password':'Mot de passe incorrect.','auth/invalid-credential':'Identifiants incorrects.','auth/email-already-in-use':'Email déjà utilisé.','auth/weak-password':'Mot de passe trop court.','auth/too-many-requests':'Trop de tentatives. Réessayez plus tard.'})[c]||c;}
+function logout(){if(!confirm('Se déconnecter ?'))return;fAuth.signOut();}
 
-auth.onAuthStateChanged(user=>{
-  const ao=document.getElementById('auth-overlay');
-  const ap=document.getElementById('app');
+fAuth.onAuthStateChanged(user=>{
+  const ao=document.getElementById('auth-overlay'), ap=document.getElementById('app');
   if(!user){ao.style.display='flex';ap.style.display='none';return;}
-  ao.style.display='none';
-  ap.style.display='flex';
-  // Avatar / nom
-  const nm=user.displayName||user.email.split('@')[0];
-  const init=nm.charAt(0).toUpperCase();
-  document.getElementById('sb-av').textContent=init;
-  const tbav=document.getElementById('tb-av');
-  if(user.photoURL){tbav.innerHTML=`<img src="${user.photoURL}" alt="${nm}">`;}
-  else tbav.textContent=init;
-  document.getElementById('tb-name').textContent=nm;
-  // Restaure session
-  const saved=localStorage.getItem('wrp_sess_'+user.uid);
-  if(saved){try{restoreSession(JSON.parse(saved));}catch(_){localStorage.removeItem('wrp_sess_'+user.uid);}}
+  ao.style.display='none'; ap.style.display='block';
+  // Avatar
+  const nm = user.displayName||user.email.split('@')[0];
+  document.getElementById('sb-av').textContent = nm.charAt(0).toUpperCase();
+  const av = document.getElementById('tb-av');
+  av.textContent = nm.charAt(0).toUpperCase();
+  if(user.photoURL) av.innerHTML=`<img src="${user.photoURL}" alt="${nm}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  document.getElementById('tb-name').textContent = nm;
+  // Restore session
+  const saved = localStorage.getItem('wrp_sess_'+user.uid);
+  if(saved){ try{restoreSession(JSON.parse(saved));}catch(e){localStorage.removeItem('wrp_sess_'+user.uid);} }
+  // Apply saved accent
+  applyAccentColor(cfg.accent);
+  // Apply saved skel/mat state
+  if(!cfg.skel){ document.getElementById('skel-btn').classList.remove('on'); showSkel=false; }
+  if(cfg.mat){ document.getElementById('mat-btn').classList.add('on'); showMat=true; applyMat(); }
 });
 
-/* ════ SESSION ═════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   SESSION
+══════════════════════════════════════════════════════════ */
 function saveSess(){
-  const u=auth.currentUser;if(!u)return;
-  localStorage.setItem('wrp_sess_'+u.uid,JSON.stringify({sessionId,matchId,disc,sR,sB,fR,fB,period,chrono,over}));
+  const u=fAuth.currentUser; if(!u) return;
+  localStorage.setItem('wrp_sess_'+u.uid, JSON.stringify({SID,MID,disc,sR,sB,fR,fB,period,chrono,over}));
 }
 async function restoreSession(s){
-  const snap=await rtdb.ref('sessions/'+s.sessionId+'/status').once('value');
-  if(!snap.exists()||snap.val()==='finished')return;
-  sessionId=s.sessionId;matchId=s.matchId;disc=s.disc||'libre';
-  sR=s.sR||0;sB=s.sB||0;fR=s.fR||0;fB=s.fB||0;
-  period=s.period||1;chrono=s.chrono||cfg.duration;over=s.over||false;running=false;
-  const live=await rtdb.ref('matches/'+matchId+'/liveState').once('value');
-  if(live.exists()){const d=live.val();sR=d.scoreRed||sR;sB=d.scoreBlue||sB;fR=d.foulsRed||fR;fB=d.foulsBlue||fB;period=d.period||period;chrono=d.chronoSeconds||chrono;over=d.over||over;}
-  renderUI();subscribePhones();subscribeWebRTC();
-  setDisc(disc);
-  const url=APP_URL+'phone.html?session='+sessionId;
-  showSessionChip(sessionId);generateQR(url);
-  if(ttsSub)ttsSub();ttsSub=startTTS(sessionId);
+  if(!s.SID||!s.MID) return;
+  const snap = await fRtdb.ref('sessions/'+s.SID+'/status').once('value');
+  if(!snap.exists()||snap.val()==='finished') return;
+  SID=s.SID; MID=s.MID; disc=s.disc||'libre';
+  sR=s.sR||0; sB=s.sB||0; fR=s.fR||0; fB=s.fB||0;
+  period=s.period||1; chrono=s.chrono||cfg.duration; over=s.over||false; running=false;
+  // Sync from RTDB
+  const live = await fRtdb.ref('matches/'+MID+'/liveState').once('value');
+  if(live.exists()){const d=live.val();sR=d.scoreRed??sR;sB=d.scoreBlue??sB;fR=d.foulsRed??fR;fB=d.foulsBlue??fB;period=d.period??period;chrono=d.chronoSeconds??chrono;over=d.over??over;}
+  setDisc(disc); renderUI(); showSessChip(SID);
+  generateQR(APP_URL+'phone.html?session='+SID);
+  subscribePhones(); subscribeWebRTC();
+  if(_ttsSub)_ttsSub(); _ttsSub=startTTS(SID);
   document.getElementById('btn-start').disabled=over;
-  addEvt('s','Session restaurée · '+sessionId);
-  toast('Session restaurée','Rafraîchissement détecté','s');
+  addEvt('s','Session restaurée · '+SID);
+  showToast('Session restaurée','Rafraîchissement détecté','ts');
 }
 function genId(){const a=new Uint8Array(6);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(36).padStart(2,'0')).join('').toUpperCase().slice(0,8);}
 
 async function newSession(){
+  if(!fAuth.currentUser){showToast('Non connecté','Veuillez vous connecter','tf');return;}
   try{
     document.getElementById('btn-new').disabled=true;
-    sessionId=genId();
-    const url=APP_URL+'phone.html?session='+sessionId;
-    await rtdb.ref('sessions/'+sessionId).set({sessionId,disc,status:'waiting',createdAt:firebase.database.ServerValue.TIMESTAMP,phones:{}});
-    const ref=await db.collection('matches').add({sessionId,disc,
-      redAthleteName:document.getElementById('name-r').value,
-      blueAthleteName:document.getElementById('name-b').value,
+    SID=genId();
+    const url = APP_URL+'phone.html?session='+SID;
+    await fRtdb.ref('sessions/'+SID).set({
+      SID,disc,status:'waiting',
+      hostUID: fAuth.currentUser.uid,  // sécurité : on enregistre le propriétaire
+      createdAt:firebase.database.ServerValue.TIMESTAMP,phones:{}
+    });
+    const ref = await fDb.collection('matches').add({
+      SID,disc,hostUID:fAuth.currentUser.uid,
+      redName:document.getElementById('name-r').value||'Rouge',
+      blueName:document.getElementById('name-b').value||'Bleu',
       scoreRed:0,scoreBlue:0,foulsRed:0,foulsBlue:0,result:'pending',
-      startedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    matchId=ref.id;
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    MID=ref.id;
     sR=0;sB=0;fR=0;fB=0;period=1;chrono=cfg.duration;running=false;over=false;evts.length=0;
-    renderUI();generateQR(url);showSessionChip(sessionId);
+    renderUI();generateQR(url);showSessChip(SID);
     subscribePhones();subscribeWebRTC();
-    if(ttsSub)ttsSub();ttsSub=startTTS(sessionId);
+    if(_ttsSub)_ttsSub(); _ttsSub=startTTS(SID);
     document.getElementById('btn-start').disabled=false;
     document.getElementById('btn-new').disabled=false;
-    document.getElementById('winner-area').innerHTML='';
-    saveSess();addEvt('s','Session créée · '+disc);
-    toast('Session créée','Scannez le QR Code 📱','s');
+    document.getElementById('winner-box').innerHTML='';
+    document.getElementById('pd2').classList.remove('on');
+    saveSess();
+    addEvt('s','Nouvelle session · '+disc);
+    showToast('Session créée','Scannez le QR Code 📱','ts');
   }catch(e){
-    console.error(e);toast('Erreur',e.message,'f');
+    console.error(e);showToast('Erreur',e.message,'tf');
     document.getElementById('btn-new').disabled=false;
   }
 }
-function showSessionChip(sid){
-  const c=document.getElementById('sid-chip');
-  c.style.display='flex';
-  document.getElementById('sid-val').textContent=sid;
-  document.getElementById('qr-sid').style.display='block';
+function showSessChip(sid){
+  document.getElementById('sess-chip').style.display='flex';
+  document.getElementById('sess-id').textContent=sid;
   document.getElementById('qr-sid').textContent=sid;
+  document.getElementById('qr-sid').style.display='block';
 }
 function generateQR(url){
-  const box=document.getElementById('qr-box');box.innerHTML='';
-  new QRCode(box,{text:url,width:130,height:130,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M});
+  const box=document.getElementById('qr-box'); box.innerHTML='';
+  new QRCode(box,{text:url,width:124,height:124,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M});
 }
 
-/* ════ PHONES ══════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   PHONES
+══════════════════════════════════════════════════════════ */
 function subscribePhones(){
-  if(phoneSub)rtdb.ref('sessions/'+sessionId+'/phones').off('value',phoneSub);
-  phoneSub=rtdb.ref('sessions/'+sessionId+'/phones').on('value',snap=>renderPhones(snap.val()||{}));
+  if(_phoneSub) fRtdb.ref('sessions/'+SID+'/phones').off('value',_phoneSub);
+  _phoneSub = fRtdb.ref('sessions/'+SID+'/phones').on('value',snap=>renderPhones(snap.val()||{}));
 }
 function renderPhones(raw){
-  const list=document.getElementById('phone-list');
-  const entries=Object.entries(raw);
+  const list = document.getElementById('phone-list');
+  const entries = Object.entries(raw);
   if(!entries.length){
-    list.innerHTML=`<div class="prow"><svg style="width:13px;height:13px;stroke:currentColor;fill:none;flex-shrink:0" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>En attente…<div class="prowdot"></div></div>`;return;
+    list.innerHTML=`<div class="prow"><svg style="width:12px;height:12px;stroke:currentColor;fill:none" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>En attente…<div class="prow-dot"></div></div>`;
+    return;
   }
   const now=Date.now();
   list.innerHTML=entries.map(([id,p],i)=>{
     const online=p.lastPing&&(now-p.lastPing<12000);
-    const label=(p.role||id).replace('_',' ');
-    if(document.getElementById('cell-'+i)){
-      document.getElementById('cell-'+i).classList.toggle('conn',online);
-      // Remove skeleton when connected
-      if(online){const sk=document.querySelector(`#cell-${i} .vph-skeleton`);if(sk)sk.style.opacity='0';}
-    }
-    return `<div class="prow ${online?'live':''}"><svg style="width:13px;height:13px;stroke:currentColor;fill:none;flex-shrink:0" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>${label}<div class="prowdot ${online?'on':''}"></div></div>`;
+    const label=(p.role||id).replace('camera_','Cam ');
+    const cell=document.getElementById('cell-'+i);
+    if(cell) cell.classList.toggle('conn',online);
+    return `<div class="prow ${online?'live':''}"><svg style="width:12px;height:12px;stroke:currentColor;fill:none;flex-shrink:0" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>${label}<div class="prow-dot ${online?'on':''}"></div></div>`;
   }).join('');
 }
 
-/* ════ WEBRTC ══════════════════════════════════════════════ */
-const ICE_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+/* ══════════════════════════════════════════════════════════
+   WEBRTC (PC = callee)
+══════════════════════════════════════════════════════════ */
+const ICE = {iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
 
 function subscribeWebRTC(){
-  if(!sessionId)return;
-  rtdb.ref('sessions/'+sessionId+'/webrtc').on('child_added',snap=>{
-    const devId=snap.key,data=snap.val();
-    if(data&&data.offer&&!peers[devId])handleOffer(devId,data.offer,data.role||'camera_1');
+  if(!SID)return;
+  fRtdb.ref('sessions/'+SID+'/webrtc').on('child_added', snap=>{
+    const devId=snap.key, data=snap.val();
+    if(data&&data.offer&&!peers[devId]) handleOffer(devId,data.offer,data.role||'camera_1');
   });
-  rtdb.ref('sessions/'+sessionId+'/webrtc').on('child_changed',snap=>{
-    const devId=snap.key,data=snap.val();
-    if(data&&data.offer){
-      const ex=peers[devId];
-      if(!ex||ex.connectionState==='failed'||ex.connectionState==='closed'){delete peers[devId];handleOffer(devId,data.offer,data.role||'camera_1');}
+  fRtdb.ref('sessions/'+SID+'/webrtc').on('child_changed', snap=>{
+    const devId=snap.key, data=snap.val();
+    if(!data||!data.offer) return;
+    const ex=peers[devId];
+    if(!ex||ex.connectionState==='failed'||ex.connectionState==='closed'||ex.connectionState==='disconnected'){
+      delete peers[devId]; handleOffer(devId,data.offer,data.role||'camera_1');
     }
   });
 }
 
-async function handleOffer(devId,offerJson,role){
-  const pc=new RTCPeerConnection(ICE_CFG);
+async function handleOffer(devId, offerJson, role){
+  console.log('[WRTCpc] offer from',devId,role);
+  const pc = new RTCPeerConnection(ICE);
   peers[devId]=pc;
   const iceQ=[];
 
-  pc.ontrack=e=>{
-    const s=e.streams[0];if(!s)return;
-    const num=parseInt((role||'camera_1').replace('camera_',''),10);
-    const idx=Math.max(0,Math.min(3,isNaN(num)?0:num-1));
-    attachVideoToCell(idx,s,role);
+  /* ── TRACK → affiche le flux vidéo + canvas squelette ── */
+  pc.ontrack = e => {
+    const stream = e.streams[0]; if(!stream)return;
+    const num = parseInt((role||'camera_1').replace('camera_',''),10);
+    const idx = Math.max(0,Math.min(3, isNaN(num)?0:num-1));
+    mountVideoStream(idx, stream, role);
   };
 
-  pc.onicecandidate=async e=>{
+  pc.onicecandidate = async e => {
     if(!e.candidate)return;
-    await rtdb.ref('sessions/'+sessionId+'/webrtc/'+devId+'/pc_ice').push(JSON.stringify(e.candidate.toJSON())).catch(()=>{});
+    await fRtdb.ref('sessions/'+SID+'/webrtc/'+devId+'/pc_ice')
+      .push(JSON.stringify(e.candidate.toJSON())).catch(()=>{});
   };
-  pc.onconnectionstatechange=()=>{
-    if(pc.connectionState==='failed'||pc.connectionState==='closed')delete peers[devId];
+  pc.onconnectionstatechange = ()=>{
+    console.log('[WRTCpc] conn state',pc.connectionState);
+    if(pc.connectionState==='failed'||pc.connectionState==='closed') delete peers[devId];
   };
-
-  rtdb.ref('sessions/'+sessionId+'/webrtc/'+devId+'/phone_ice').on('child_added',snap=>{
+  // Buffer ICE du téléphone
+  fRtdb.ref('sessions/'+SID+'/webrtc/'+devId+'/phone_ice').on('child_added', snap=>{
     if(!snap.val())return;
-    const c=new RTCIceCandidate(JSON.parse(snap.val()));
-    if(pc.remoteDescription)pc.addIceCandidate(c).catch(()=>{});
+    const c = new RTCIceCandidate(JSON.parse(snap.val()));
+    if(pc.remoteDescription) pc.addIceCandidate(c).catch(()=>{});
     else iceQ.push(c);
   });
-
+  // Remote description
   try{
-    const offerObj=JSON.parse(offerJson);
-    await pc.setRemoteDescription(new RTCSessionDescription(offerObj));
-  }catch(e){console.error('[WebRTC] setRemoteDesc:',e);delete peers[devId];return;}
-
-  for(const c of iceQ)await pc.addIceCandidate(c).catch(()=>{});
-  const answer=await pc.createAnswer();
-  await pc.setLocalDescription(answer);
-  await rtdb.ref('sessions/'+sessionId+'/webrtc/'+devId+'/answer').set(JSON.stringify({type:answer.type,sdp:answer.sdp}));
+    await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(offerJson)));
+  }catch(e){console.error('[WRTCpc] setRemote:',e);delete peers[devId];return;}
+  for(const c of iceQ) await pc.addIceCandidate(c).catch(()=>{});
+  const ans = await pc.createAnswer();
+  await pc.setLocalDescription(ans);
+  await fRtdb.ref('sessions/'+SID+'/webrtc/'+devId+'/answer')
+    .set(JSON.stringify({type:ans.type,sdp:ans.sdp}));
+  console.log('[WRTCpc] answer sent');
 }
 
-function attachVideoToCell(idx,stream,role){
-  const cell=document.getElementById('cell-'+idx);if(!cell)return;
-  // Garde les enfants non-vidéo (mat-circle, zone-badge)
-  const matEl=cell.querySelector('.mat-circle');
-  const zoneEl=cell.querySelector('.zone-badge');
-  const selBtn=cell.querySelector('.vcell-select-btn');
-  cell.innerHTML='';
+/* ══════════════════════════════════════════════════════════
+   MOUNT VIDEO + SKELETON CANVAS
+══════════════════════════════════════════════════════════ */
+function mountVideoStream(idx, stream, role){
+  const cell = document.getElementById('cell-'+idx); if(!cell) return;
 
-  const vid=document.createElement('video');
-  vid.autoplay=true;vid.playsInline=true;vid.muted=true;
-  vid.style.cssText='width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit';
-  vid.srcObject=stream;
+  // Préserve les overlays existants
+  const matRing = cell.querySelector('.mat-ring');
+  const zoneBdg = cell.querySelector('.zone-badge');
+
+  cell.innerHTML = '';
+
+  // Vidéo
+  const vid = document.createElement('video');
+  vid.autoplay=true; vid.playsInline=true; vid.muted=true;
+  vid.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+  vid.srcObject = stream;
   cell.appendChild(vid);
   vid.play().catch(()=>{});
 
-  if(matEl)cell.appendChild(matEl);
-  if(zoneEl)cell.appendChild(zoneEl);
+  // Canvas squelette — même dimensions que la vidéo
+  const cvs = document.createElement('canvas');
+  cvs.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  cell.appendChild(cvs);
 
-  // Live badge
-  const badge=document.createElement('div');
-  badge.className='vbadge';
-  badge.innerHTML=`<span class="vlive"></span>${role.replace('_',' ')}`;
+  // Restaure overlays
+  if(matRing){ cell.appendChild(matRing); if(showMat)matRing.style.display='block'; }
+  if(zoneBdg) cell.appendChild(zoneBdg);
+
+  // Badge live
+  const badge = document.createElement('div');
+  badge.className='cell-badge';
+  badge.innerHTML=`<span class="live-dot"></span>${role.replace('_',' ')}`;
   cell.appendChild(badge);
 
-  if(selBtn)cell.appendChild(selBtn);
-  else{
-    const b2=document.createElement('button');
-    b2.className='vcell-select-btn';b2.textContent='Afficher seule';
-    b2.onclick=ev=>{ev.stopPropagation();setFeatured(idx);};
-    cell.appendChild(b2);
-  }
+  // Bouton solo
+  const soloBtn = document.createElement('button');
+  soloBtn.className='solo-btn'; soloBtn.textContent='Seule';
+  soloBtn.setAttribute('aria-label','Afficher seule');
+  soloBtn.onclick = e => {e.stopPropagation(); setFeatured(idx);};
+  cell.appendChild(soloBtn);
+
   cell.classList.add('conn');
-  // Re-apply mat if active
-  if(showMat&&matEl)matEl.style.display='block';
 
-  // Start zone monitoring for this cell
-  if(cfg.zone)startZoneMonitor(idx,vid);
+  // Stocke références pour le dessin de squelettes
+  const ctx = cvs.getContext('2d');
+  cellStreams[idx] = {vid, cvs, ctx, role};
 
-  toast('Caméra connectée',role.replace('_',' '),'s');
+  // Synchronise la taille du canvas avec la vidéo
+  vid.addEventListener('loadedmetadata',()=>{
+    cvs.width  = vid.videoWidth  || vid.offsetWidth;
+    cvs.height = vid.videoHeight || vid.offsetHeight;
+  });
+
+  // Écoute les poses depuis RTDB (envoyées par phone.html)
+  subscribePoses(idx, role, cvs, ctx);
+
+  showToast('Caméra connectée', role.replace('_',' '),'ts');
   addEvt('s','Caméra '+role+' — flux reçu');
-
-  // Si layout=1 et pas de featured, auto-feature cette cell
-  if(currentLayout===1&&featuredCell===null)setFeatured(idx);
 }
 
-/* ════ ZONE / TAPIS MONITORING ════════════════════════════ */
-// Simulation visuelle : détecte si le flux est "actif" hors zone (placeholder)
-// En production, basé sur les landmarks MediaPipe envoyés par le téléphone
-function startZoneMonitor(cellIdx){
-  // Écoute les poses depuis RTDB — envoyées par le téléphone via phone.html
-  if(!sessionId)return;
-  rtdb.ref('sessions/'+sessionId+'/poses').on('value',snap=>{
-    if(!snap.exists())return;
-    const poses=snap.val();
-    // Pour chaque rôle, vérifie si un pied est hors du cercle
-    Object.entries(poses).forEach(([role,data])=>{
-      const num=parseInt(role.replace('camera_',''),10)-1;
-      if(num!==cellIdx||!data.landmarks)return;
-      const lms=data.landmarks;
-      // Chevilles (indices 27,28,29,30)
-      const ankles=[lms[27],lms[28],lms[29],lms[30]].filter(Boolean);
-      const matR=cfg.matSize/200; // rayon normalisé (0.0 - 0.5)
-      const outOfZone=ankles.some(a=>{
-        if((a.v||a.visibility||0)<0.4)return false;
-        const dx=a.x-0.5,dy=a.y-0.5;
-        return Math.sqrt(dx*dx+dy*dy)>matR;
-      });
-      if(outOfZone&&!zoneAlerts[cellIdx]){triggerZoneAlert(cellIdx,true);}
-      else if(!outOfZone&&zoneAlerts[cellIdx]){triggerZoneAlert(cellIdx,false);}
-    });
+/* ══════════════════════════════════════════════════════════
+   SQUELETTES MEDIAPIPE — dessin sur canvas côté PC
+   Les landmarks sont envoyés par phone.html via RTDB
+   Format: {landmarks:[{x,y,z,v},...], timestamp}
+══════════════════════════════════════════════════════════ */
+// Connexions MediaPipe Pose (33 landmarks, indices standard)
+const POSE_CONN = [
+  [0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],  // visage
+  [9,10],                                              // bouche
+  [11,12],[11,13],[13,15],[15,17],[15,19],[17,19],    // bras G
+  [12,14],[14,16],[16,18],[16,20],[18,20],             // bras D
+  [11,23],[12,24],[23,24],                             // torse
+  [23,25],[25,27],[27,29],[29,31],[27,31],             // jambe G
+  [24,26],[26,28],[28,30],[30,32],[28,32],             // jambe D
+];
+
+const RED_LMS  = new Set([11,13,15,17,19,21,23,25,27,29,31]); // gauche = rouge
+const BLUE_LMS = new Set([12,14,16,18,20,22,24,26,28,30,32]); // droite = bleu
+
+// Couleurs squelettes : premier athlète rouge, second bleu
+// En pratique on distingue par confidence zone
+const SKEL_COLORS = ['#f5533d','#3b82f6','#22c55e','#f59e0b'];
+
+function subscribePoses(cellIdx, role, cvs, ctx){
+  if(!SID)return;
+  // Écoute le nœud pose de ce rôle
+  fRtdb.ref('sessions/'+SID+'/poses/'+role).on('value', snap=>{
+    if(!snap.exists()||!showSkel)return;
+    const d = snap.val();
+    if(!d||!d.landmarks) return;
+    // Synchronise canvas dimensions
+    const cell = document.getElementById('cell-'+cellIdx);
+    if(!cell)return;
+    if(cvs.width !== cell.offsetWidth || cvs.height !== cell.offsetHeight){
+      cvs.width  = cell.offsetWidth;
+      cvs.height = cell.offsetHeight;
+    }
+    drawSkeleton(ctx, d.landmarks, cvs.width, cvs.height, cellIdx);
+    // Zone detection depuis les chevilles
+    if(cfg.zone) checkZone(cellIdx, d.landmarks);
   });
 }
 
-function triggerZoneAlert(cellIdx,on){
-  zoneAlerts[cellIdx]=on;
-  const cell=document.getElementById('cell-'+cellIdx);
-  const badge=document.getElementById('zone-'+cellIdx);
-  if(!cell||!badge)return;
+function drawSkeleton(ctx, lms, W, H, cellIdx){
+  if(!lms||!lms.length) return;
+  ctx.clearRect(0,0,W,H);
+  if(!showSkel) return;
+
+  const color = SKEL_COLORS[cellIdx % SKEL_COLORS.length];
+  const MIN_VIS = 0.40;
+
+  ctx.save();
+
+  // ── Connexions ──
+  ctx.lineWidth  = Math.max(2, W/160);
+  ctx.lineCap    = 'round';
+  ctx.lineJoin   = 'round';
+  ctx.globalAlpha = 0.85;
+
+  for(const [a,b] of POSE_CONN){
+    const lA = lms[a], lB = lms[b];
+    if(!lA||!lB) continue;
+    const vA = lA.v??lA.visibility??0;
+    const vB = lB.v??lB.visibility??0;
+    if(vA < MIN_VIS || vB < MIN_VIS) continue;
+
+    // Gradient selon la paire
+    const x1=lA.x*W, y1=lA.y*H, x2=lB.x*W, y2=lB.y*H;
+    const grad = ctx.createLinearGradient(x1,y1,x2,y2);
+    grad.addColorStop(0, color+'cc');
+    grad.addColorStop(1, color+'88');
+    ctx.strokeStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x2,y2);
+    ctx.stroke();
+  }
+
+  // ── Points articulaires ──
+  ctx.globalAlpha = 1;
+  const r = Math.max(3, W/90);
+  for(let i=0;i<lms.length;i++){
+    const lm = lms[i]; if(!lm)continue;
+    const v = lm.v??lm.visibility??0;
+    if(v < MIN_VIS) continue;
+    const x=lm.x*W, y=lm.y*H;
+    // Cercle extérieur
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = color+'44';
+    ctx.fill();
+    // Point central
+    ctx.beginPath();
+    ctx.arc(x,y,r*0.55,0,Math.PI*2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+/* ── Zone detection via landmarks ── */
+function checkZone(cellIdx, lms){
+  // Indices chevilles : 27 (G), 28 (D), 29 (talon G), 30 (talon D)
+  const ankleIdx = [27,28,29,30];
+  const matR = cfg.matSize / 200; // rayon normalisé (0–0.5)
+  let outOfZone = false;
+  for(const i of ankleIdx){
+    const lm = lms[i]; if(!lm) continue;
+    const v = lm.v??lm.visibility??0;
+    if(v < 0.4) continue;
+    const dx=lm.x-0.5, dy=lm.y-0.5;
+    if(Math.sqrt(dx*dx+dy*dy) > matR){ outOfZone=true; break; }
+  }
+  triggerZone(cellIdx, outOfZone);
+}
+function triggerZone(i, on){
+  if(zoneOn[i]===on) return;
+  zoneOn[i]=on;
+  const cell=document.getElementById('cell-'+i);
+  if(cell) cell.classList.toggle('zone-alarm',on);
   if(on){
-    cell.classList.add('zone-alert');badge.style.display='block';
-    if(cfg.sound)playBeep(880,0.08);
-    if(cfg.zone)toast('⚠ Sortie de tapis','Caméra '+(cellIdx+1),'f');
-    addEvt('f','Alerte zone — Caméra '+(cellIdx+1));
-  }else{
-    cell.classList.remove('zone-alert');badge.style.display='none';
+    if(cfg.sound) beep(880,0.06);
+    showToast('⚠ Hors tapis','Caméra '+(i+1),'tf');
+    addEvt('f','Sortie zone — Caméra '+(i+1));
   }
 }
 
-/* ════ LAYOUT / CAMERA VIEW ════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   LAYOUT / VUE CAMÉRA
+══════════════════════════════════════════════════════════ */
 function setLayout(n){
-  currentLayout=n;
+  layout=n; featCell=null;
   const g=document.getElementById('vgrid');
-  g.className='video-grid layout-'+n;
-  // Update layout buttons
-  document.querySelectorAll('.ls-opt').forEach((b,i)=>{
-    const vals=[4,2,1];b.classList.toggle('on',vals[i]===n);
-  });
-  // Visibility
+  g.className='vgrid l-'+n;
+  document.querySelectorAll('.gl-opt').forEach((b,i)=>{b.classList.toggle('on',[4,2,1][i]===n);});
   for(let i=0;i<4;i++){
-    const c=document.getElementById('cell-'+i);
-    if(!c)continue;
-    if(n===4)c.style.display='';
-    else if(n===2)c.style.display=i<2?'':'none';
-    else if(n===1){c.style.display=i===0?'':'none';}
+    const c=document.getElementById('cell-'+i); if(!c)continue;
+    if(n===4) c.style.display='';
+    else if(n===2) c.style.display=i<2?'':'none';
+    else c.style.display=i===0?'':'none';
   }
-  if(n!==1)featuredCell=null;
 }
 function setFeatured(idx){
-  featuredCell=idx;
-  setLayout(1);
-  // Move featured cell to cell-0 position (swap)
+  featCell=idx;
+  document.getElementById('vgrid').className='vgrid l-1';
+  document.querySelectorAll('.gl-opt').forEach((b,i)=>b.classList.toggle('on',i===2));
   for(let i=0;i<4;i++){
-    const c=document.getElementById('cell-'+i);
-    if(!c)continue;
+    const c=document.getElementById('cell-'+i); if(!c)continue;
     c.style.display=i===idx?'':'none';
     c.classList.toggle('featured',i===idx);
   }
-  // Update layout buttons — show as single
-  document.querySelectorAll('.ls-opt').forEach((b,i)=>{b.classList.toggle('on',i===2);});
-  addEvt('s','Vue caméra '+(idx+1)+' en plein écran');
 }
 
-/* ════ MAT CIRCLE ══════════════════════════════════════════ */
-function toggleMatCircle(){
-  showMat=!showMat;cfg.mat=showMat;
-  const btn=document.getElementById('mat-circle-btn');
-  btn.classList.toggle('on',showMat);
-  btn.setAttribute('aria-pressed',showMat);
-  document.querySelectorAll('.mat-circle').forEach(el=>{el.style.display=showMat?'block':'none';});
+/* ── Mat circle ── */
+function toggleMat(){
+  showMat=!showMat; cfg.mat=showMat; saveCfg();
+  document.getElementById('mat-btn').classList.toggle('on',showMat);
+  document.getElementById('mat-btn').setAttribute('aria-pressed',showMat);
   document.getElementById('tog-mat').classList.toggle('on',showMat);
-  document.getElementById('tog-mat').setAttribute('aria-checked',showMat);
+  applyMat();
 }
-function updateMatSize(v){
-  cfg.matSize=parseInt(v);
-  document.querySelectorAll('.mat-circle').forEach(el=>{el.style.width=v+'%';el.style.height=v+'%';});
+function applyMat(){
+  for(let i=0;i<4;i++){
+    const m=document.getElementById('mat-'+i);
+    if(m)m.style.display=showMat?'block':'none';
+  }
+}
+function setMatSize(v){
+  cfg.matSize=+v; saveCfg();
+  for(let i=0;i<4;i++){
+    const m=document.getElementById('mat-'+i);
+    if(m){m.style.width=v+'%';m.style.height=v+'%';}
+  }
 }
 
-/* ════ SKELETONS ════════════════════════════════════════════ */
-function toggleSkeletons(){
-  showSkel=!showSkel;
-  const btn=document.getElementById('skel-btn');
-  btn.classList.toggle('on',showSkel);
-  btn.setAttribute('aria-pressed',showSkel);
+/* ── Skeletons ── */
+function toggleSkel(){
+  showSkel=!showSkel; cfg.skel=showSkel; saveCfg();
+  document.getElementById('skel-btn').classList.toggle('on',showSkel);
+  document.getElementById('skel-btn').setAttribute('aria-pressed',showSkel);
   document.getElementById('tog-skel').classList.toggle('on',showSkel);
-  // Broadcast to phones via RTDB
-  if(sessionId)rtdb.ref('sessions/'+sessionId+'/config').update({showSkeletons:showSkel}).catch(()=>{});
+  if(!showSkel){
+    // Efface tous les canvas
+    for(const idx in cellStreams){
+      const {ctx,cvs}=cellStreams[idx];
+      ctx.clearRect(0,0,cvs.width,cvs.height);
+    }
+  }
+  // Synchronise avec les téléphones
+  if(SID) fRtdb.ref('sessions/'+SID+'/config').update({showSkeletons:showSkel}).catch(()=>{});
 }
 
-/* ════ CHRONO / MATCH ══════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   CHRONO / MATCH
+══════════════════════════════════════════════════════════ */
 function setDisc(d){
   disc=d;
   ['libre','greco','feminin'].forEach(x=>document.getElementById('d-'+x).classList.toggle('on',x===d));
-  document.getElementById('set-threshold').value=d==='libre'?10:8;
-  cfg.threshold=d==='libre'?10:8;
+  cfg.threshold = d==='libre'?10:8;
+  document.getElementById('cfg-thr').value = cfg.threshold;
 }
-
 function startMatch(){
-  if(running||over||!sessionId)return;
+  if(running||over||!SID)return;
   running=true;
-  timer=setInterval(tick,1000);
-  rtdb.ref('sessions/'+sessionId).update({status:'active',startTrigger:{at:Date.now()}});
+  _timer=setInterval(tick,1000);
+  fRtdb.ref('sessions/'+SID).update({status:'active',startAt:Date.now()});
   document.getElementById('btn-start').disabled=true;
   document.getElementById('btn-pause').disabled=false;
-  renderUI();saveSess();addEvt('s','Match démarré');
-  if(cfg.sound)playBeep(440,0.1);
+  renderUI(); saveSess(); addEvt('s','Match démarré');
+  if(cfg.sound) beep(440,0.1);
 }
 function pauseMatch(){
   if(!running)return;
-  running=false;clearInterval(timer);
+  running=false; clearInterval(_timer);
   document.getElementById('btn-start').disabled=false;
   document.getElementById('btn-pause').disabled=true;
-  rtdb.ref('sessions/'+sessionId).update({status:'paused'});
-  renderUI();saveSess();addEvt('s','Pause');
+  fRtdb.ref('sessions/'+SID).update({status:'paused'});
+  renderUI(); saveSess(); addEvt('s','Pause');
 }
 function resetMatch(){
   if(!confirm('Réinitialiser le match ?'))return;
-  running=false;clearInterval(timer);
+  running=false; clearInterval(_timer);
   sR=0;sB=0;fR=0;fB=0;period=1;chrono=cfg.duration;over=false;evts.length=0;
-  clearPassivity();
-  document.getElementById('btn-start').disabled=!sessionId;
+  stopPassiv();
+  document.getElementById('btn-start').disabled=!SID;
   document.getElementById('btn-pause').disabled=true;
-  document.getElementById('winner-area').innerHTML='';
+  document.getElementById('winner-box').innerHTML='';
   document.getElementById('pd2').classList.remove('on');
-  renderUI();saveSess();addEvt('s','Match réinitialisé');
+  renderUI(); saveSess(); addEvt('s','Match réinitialisé');
 }
 function tick(){
-  chrono--;
-  renderUI();
-  if(chrono%5===0||chrono<=10)syncRTDB();
-  if(chrono<=0){clearInterval(timer);onPeriodEnd();}
+  chrono--; renderUI();
+  if(chrono%5===0||chrono<=10) syncRTDB();
+  if(chrono<=0){clearInterval(_timer);endPeriod();}
 }
-function onPeriodEnd(){
+function endPeriod(){
   running=false;
-  broadcastTTS({type:'period_end'});
+  broadTTS({type:'period_end'});
   if(period===1){
-    period=2;chrono=cfg.duration;
+    period=2; chrono=cfg.duration;
     document.getElementById('pd2').classList.add('on');
-    document.getElementById('period-label').textContent='Période 2';
-    renderUI();saveSess();addEvt('s','Fin période 1 — pause '+cfg.pause+'s');
-    toast('Fin Période 1','Reprise dans '+cfg.pause+'s','p');
-    setTimeout(()=>startMatch(),cfg.pause*1000);
-  }else{finalizeMatch();}
+    document.getElementById('period-txt').textContent='Période 2';
+    renderUI(); saveSess(); addEvt('s','Fin période 1 — pause '+cfg.pause+'s');
+    showToast('Fin Période 1','Reprise dans '+cfg.pause+'s','tp');
+    setTimeout(()=>startMatch(), cfg.pause*1000);
+  } else { endMatch(); }
 }
-function finalizeMatch(){
-  over=true;running=false;
+function endMatch(){
+  over=true; running=false;
   let w='draw';
-  if(sR>sB)w='r';else if(sB>sR)w='b';
+  if(sR>sB)w='r'; else if(sB>sR)w='b';
   else{
     const mR=evts.filter(e=>e.a==='r').reduce((m,e)=>Math.max(m,e.pts),0);
     const mB=evts.filter(e=>e.a==='b').reduce((m,e)=>Math.max(m,e.pts),0);
@@ -1345,106 +1715,91 @@ function finalizeMatch(){
     else if(fR!==fB)w=fR<fB?'r':'b';
     else{const last=[...evts].sort((a,b)=>b.ts-a.ts)[0];w=last?.a||'draw';}
   }
-  const wlabel={r:'Victoire Rouge 🏅',b:'Victoire Bleu 🏅',draw:'Égalité'};
-  const wname={r:document.getElementById('name-r').value,b:document.getElementById('name-b').value,draw:'Égalité'};
-  document.getElementById('winner-area').innerHTML=`<div class="win-badge ${w}">${wlabel[w]}</div>`;
-  broadcastTTS({type:'match_end',winner:w==='r'?'rouge':w==='b'?'bleu':'egal'});
-  db.collection('matches').doc(matchId).update({result:w,scoreRed:sR,scoreBlue:sB,winner:wname[w]}).catch(()=>{});
-  syncRTDB(true);saveSess();
-  addEvt(w==='draw'?'s':w,wlabel[w]);
-  toast(wlabel[w],wname[w],'p');
-  clearPassivity();
+  const labels={r:'Victoire Rouge',b:'Victoire Bleu',draw:'Égalité'};
+  document.getElementById('winner-box').innerHTML=`<div class="win-pill ${w}">${labels[w]} ${w!=='draw'?'🏅':''}</div>`;
+  broadTTS({type:'match_end',winner:w==='r'?'rouge':w==='b'?'bleu':'egal'});
+  fDb.collection('matches').doc(MID).update({result:w,scoreRed:sR,scoreBlue:sB,finishedAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+  syncRTDB(true); saveSess(); stopPassiv();
   document.getElementById('btn-start').disabled=true;
   document.getElementById('btn-pause').disabled=true;
+  addEvt(w==='draw'?'s':w,labels[w]);
+  showToast(labels[w],'',(w==='r'||w==='b')?'tp':'ts');
 }
 
-/* ════ SCORE ACTIONS ════════════════════════════════════════ */
+/* ── Score ── */
 function addScore(a,pts,tech){
-  if(over)return;
+  if(!canAct('score_'+a)||over)return;
   if(a==='r')sR+=pts;else sB+=pts;
   evts.push({a,pts,tech,ts:Date.now()/1000,period});
-  // Animate score number
-  bumpScore(a);
-  renderUI();syncRTDB(true);saveSess();
-  const nm=a==='r'?document.getElementById('name-r').value:'Bleu';
-  const label=a==='r'?'Rouge':'Bleu';
-  addEvt(a,'+'+pts+' pt · '+label+' · '+tech);
-  toast('+'+pts+' point'+(pts>1?'s':''),label+' — '+tech,'score');
-  broadcastTTS({type:'score',athlete:a==='r'?'rouge':'bleu',points:pts,technique:tech});
-  if(cfg.sound)playBeep(660,0.08);
-  // Supériorité technique
-  if(Math.abs(sR-sB)>=cfg.threshold)finalizeMatch();
+  animScore(a); renderUI(); syncRTDB(true); saveSess();
+  const lbl=a==='r'?'Rouge':'Bleu';
+  addEvt(a,'+'+pts+' · '+lbl+' · '+tech);
+  showToast('+'+pts+' point'+(pts>1?'s':''),lbl+' — '+tech,'tv');
+  broadTTS({type:'score',athlete:a==='r'?'rouge':'bleu',points:pts,technique:tech});
+  if(cfg.sound) beep(660,0.07);
+  if(Math.abs(sR-sB)>=cfg.threshold) endMatch();
 }
-function bumpScore(a){
+function animScore(a){
   const el=document.getElementById('score-'+a);
-  el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),200);
+  el.classList.add('bump');
+  setTimeout(()=>el.classList.remove('bump'),220);
 }
 
-// PIN confirmation modal
-function requestPin(a){
+/* ── PIN ── */
+function askPin(a){
   if(over)return;
   pendingPin=a;
-  const label=a==='r'?'Rouge':'Bleu';
   const nm=a==='r'?document.getElementById('name-r').value:document.getElementById('name-b').value;
-  document.getElementById('pin-modal-title').textContent='Confirmer le Tombé — '+label;
-  document.getElementById('pin-modal-sub').textContent=`L'arbitre confirme le tombé de ${nm}. Cela mettra immédiatement fin au match.`;
-  document.getElementById('pin-modal-confirm').style.background=a==='r'?'var(--red)':'var(--blue)';
-  document.getElementById('pin-modal').classList.add('open');
+  const lbl=a==='r'?'Rouge':'Bleu';
+  document.getElementById('pin-modal-title').textContent='Tombé — '+lbl;
+  document.getElementById('pin-modal-desc').textContent=`Confirmer le tombé de ${nm}. Le match se terminera immédiatement.`;
+  const ok=document.getElementById('pin-modal-ok');
+  ok.className='mbtn-confirm'+(a==='b'?' blue':'');
+  openModal('pin-modal');
 }
-function closePinModal(){document.getElementById('pin-modal').classList.remove('open');pendingPin=null;}
 function confirmPin(){
   if(!pendingPin)return;
-  const a=pendingPin;closePinModal();
-  const label=a==='r'?'Rouge':'Bleu';
+  const a=pendingPin; closeModal('pin-modal');
+  const lbl=a==='r'?'Rouge':'Bleu';
   if(a==='r')sR+=10;else sB+=10;
-  renderUI();
-  addEvt('f','🏅 Tombé — '+label);
-  toast('🏅 Tombé !','Victoire '+label,'p');
-  broadcastTTS({type:'pin',athlete:a==='r'?'rouge':'bleu'});
-  if(cfg.sound)playBeep(880,0.15);
-  finalizeMatch();
+  renderUI(); addEvt('f','🏅 Tombé '+lbl);
+  showToast('Tombé !','Victoire '+lbl,'tp');
+  broadTTS({type:'pin',athlete:a==='r'?'rouge':'bleu'});
+  if(cfg.sound) beep(880,0.12);
+  endMatch();
 }
 
+/* ── Fautes ── */
 function applyFoul(a){
-  if(over)return;
+  if(!canAct('foul_'+a)||over)return;
   if(a==='r')fR++;else fB++;
-  renderFouls();
   addScore(a==='r'?'b':'r',1,'penalty');
-  addEvt('f','⚠ Faute '+(a==='r'?'Rouge':'Bleu'));
-  toast('Faute signalée','Point accordé à '+(a==='r'?'Bleu':'Rouge'),'f');
+  addEvt('f','Faute '+(a==='r'?'Rouge':'Bleu'));
+  showToast('Faute signalée','+1 pt '+(a==='r'?'Bleu':'Rouge'),'tf');
 }
 
-/* ════ PASSIVITÉ ════════════════════════════════════════════ */
-function applyPassivity(a){
+/* ── Passivité ── */
+function applyPassiv(a){
   if(over)return;
-  passivAthlete=a;passivSeconds=0;
-  document.getElementById('passiv-wrap').style.display='block';
-  document.getElementById('passiv-ath').textContent='Passivité '+(a==='r'?'Rouge':'Bleu');
-  const fill=document.getElementById('passiv-fill');
-  fill.style.width='0%';
-  if(passivTimer)clearInterval(passivTimer);
-  broadcastTTS({type:'passivity_warning',athlete:a==='r'?'rouge':'bleu'});
-  addEvt('f','⏱ Passivité '+(a==='r'?'Rouge':'Bleu'));
-  toast('Passivité','30s pour marquer','p');
-  passivTimer=setInterval(()=>{
-    passivSeconds++;
-    document.getElementById('passiv-time').textContent=passivSeconds+'s';
-    fill.style.width=Math.min(100,passivSeconds/30*100)+'%';
-    if(passivSeconds>=30){
-      clearPassivity();
-      const opp=a==='r'?'b':'r';
-      addScore(opp,1,'passivity_point');
-      toast('Point passivité','Accordé à '+(opp==='r'?'Rouge':'Bleu'),'score');
-    }
+  stopPassiv(); passivAth=a; passivSec=0;
+  document.getElementById('passiv-box').style.display='block';
+  document.getElementById('passiv-lbl').textContent='Passivité '+(a==='r'?'Rouge':'Bleu');
+  document.getElementById('passiv-fill').style.width='0%';
+  broadTTS({type:'passivity_warning',athlete:a==='r'?'rouge':'bleu'});
+  addEvt('f','Passivité '+(a==='r'?'Rouge':'Bleu'));
+  _passivTimer=setInterval(()=>{
+    passivSec++;
+    document.getElementById('passiv-sec').textContent=passivSec+'s';
+    document.getElementById('passiv-fill').style.width=Math.min(100,passivSec/30*100)+'%';
+    if(passivSec>=30){ stopPassiv(); addScore(a==='r'?'b':'r',1,'passivity'); }
   },1000);
 }
-function clearPassivity(){
-  if(passivTimer)clearInterval(passivTimer);
-  passivTimer=null;passivSeconds=0;passivAthlete=null;
-  document.getElementById('passiv-wrap').style.display='none';
+function stopPassiv(){
+  if(_passivTimer)clearInterval(_passivTimer); _passivTimer=null;
+  document.getElementById('passiv-box').style.display='none';
 }
 
-/* ════ RENDER ═══════════════════════════════════════════════ */
+/* ── Render ── */
 function renderUI(){
   document.getElementById('score-r').textContent=sR;
   document.getElementById('score-b').textContent=sB;
@@ -1453,32 +1808,34 @@ function renderUI(){
   const ce=document.getElementById('chrono');
   ce.textContent=m+':'+s;
   ce.className='chrono'+(chrono<=30&&running?' urgent':'')+(!running&&!over?' paused':'');
-  document.getElementById('panel-r').className='score-half red-side'+(sR>sB?' leading':'');
-  document.getElementById('panel-b').className='score-half blue-side'+(sB>sR?' leading':'');
-  document.getElementById('period-label').textContent='Période '+period;
+  document.getElementById('panel-r').className='half r-side'+(sR>sB?' lead':'');
+  document.getElementById('panel-b').className='half b-side'+(sB>sR?' lead':'');
+  document.getElementById('period-txt').textContent='Période '+period;
 }
 function renderFouls(){
-  for(const [a,f,pre] of [['r',fR,'r'],['b',fB,'b']]){
-    const w=document.getElementById('fouls-'+a+'-wrap');
+  for(const [a,f] of [['r',fR],['b',fB]]){
+    const w=document.getElementById('fps-'+a);
     const pips=Array.from({length:Math.max(3,f)},(_,i)=>
-      `<div class="foul-pip ${pre}-${i<f?'full':'empty'}"></div>`).join('');
-    w.innerHTML=`<span style="font-size:9px;font-weight:600;letter-spacing:.5px;color:var(--t4);margin-right:2px">FAUTES</span>${pips}`;
+      `<div class="fpip ${i<f?a+'-on':''}" aria-hidden="true"></div>`).join('');
+    w.innerHTML=`<span class="foul-label">FAUTES</span>${pips}`;
   }
 }
 
-let lastSync=0;
+let _lastSync=0;
 function syncRTDB(force=false){
-  if(!matchId||!sessionId)return;
+  if(!MID||!SID)return;
   const now=Date.now();
-  if(!force&&now-lastSync<120)return;
-  lastSync=now;
-  rtdb.ref('matches/'+matchId+'/liveState').set({scoreRed:sR,scoreBlue:sB,foulsRed:fR,foulsBlue:fB,period,chronoSeconds:chrono,running,over,updatedAt:now}).catch(()=>{});
+  if(!force&&now-_lastSync<120)return;
+  _lastSync=now;
+  fRtdb.ref('matches/'+MID+'/liveState').set({scoreRed:sR,scoreBlue:sB,foulsRed:fR,foulsBlue:fB,period,chronoSeconds:chrono,running,over,updatedAt:now}).catch(()=>{});
 }
 
-/* ════ TTS ══════════════════════════════════════════════════ */
-function buildTTS(e){
+/* ══════════════════════════════════════════════════════════
+   TTS
+══════════════════════════════════════════════════════════ */
+function buildTTSTxt(e){
   switch(e.type){
-    case'score':return e.points+' point'+(e.points>1?'s':'')+' '+e.athlete+' — '+e.technique;
+    case'score':return e.points+' point'+(e.points>1?'s':'')+' '+e.athlete+' — '+e.technique.replace(/_/g,' ');
     case'foul':return'STOP — faute '+e.athlete;
     case'pin':return'TOMBÉ — victoire '+e.athlete+' !';
     case'passivity_warning':return'Avertissement passivité — '+e.athlete;
@@ -1488,21 +1845,22 @@ function buildTTS(e){
     default:return'';
   }
 }
-function broadcastTTS(e){
-  if(!sessionId||!cfg.tts)return;
-  const text=buildTTS(e);if(!text)return;
-  rtdb.ref('sessions/'+sessionId+'/ttsCommand').set({text,lang:'fr-FR',timestamp:Date.now()}).catch(()=>{});
+function broadTTS(e){
+  if(!SID||!cfg.tts)return;
+  const text=buildTTSTxt(e); if(!text)return;
+  fRtdb.ref('sessions/'+SID+'/ttsCommand').set({text,lang:'fr-FR',timestamp:Date.now()}).catch(()=>{});
 }
-let lastTTSts=0;
+let _lastTTS=0;
 function startTTS(sid){
-  const ref=rtdb.ref('sessions/'+sid+'/ttsCommand');
-  ref.on('value',snap=>{
+  const r=fRtdb.ref('sessions/'+sid+'/ttsCommand');
+  r.on('value',snap=>{
     if(!snap.exists())return;
     const{text,lang,timestamp}=snap.val();
-    if(timestamp<=lastTTSts||Date.now()-timestamp>5000)return;
-    lastTTSts=timestamp;if(cfg.tts)speak(text,lang);
+    if(timestamp<=_lastTTS||Date.now()-timestamp>5000)return;
+    _lastTTS=timestamp;
+    if(cfg.tts) speak(text,lang);
   });
-  return()=>ref.off('value');
+  return()=>r.off('value');
 }
 function speak(text,lang='fr-FR'){
   if(!window.speechSynthesis)return;
@@ -1515,122 +1873,118 @@ function speak(text,lang='fr-FR'){
   speechSynthesis.speak(u);
 }
 
-/* ════ SOUND FX ═════════════════════════════════════════════ */
-function playBeep(freq=660,vol=0.08,dur=0.1){
+/* ── Son ── */
+function beep(freq=660,vol=0.07,dur=0.1){
   if(!cfg.sound)return;
   try{
     const ctx=new(window.AudioContext||window.webkitAudioContext)();
     const o=ctx.createOscillator(),g=ctx.createGain();
     o.connect(g);g.connect(ctx.destination);
-    o.frequency.value=freq;g.gain.setValueAtTime(vol,ctx.currentTime);
+    o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
     o.start();o.stop(ctx.currentTime+dur);
   }catch(_){}
 }
 
-/* ════ SETTINGS ═════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════════════════════════ */
 function openSettings(){document.getElementById('settings-panel').classList.add('open');}
 function closeSettings(){document.getElementById('settings-panel').classList.remove('open');}
-function toggleSetting(key){
-  cfg[key]=!cfg[key];
-  const tog=document.getElementById('tog-'+key);
-  if(tog){tog.classList.toggle('on',cfg[key]);tog.setAttribute('aria-checked',cfg[key]);}
-  if(key==='mat')toggleMatCircle();
-  if(key==='skel')toggleSkeletons();
+function togCfg(k){
+  cfg[k]=!cfg[k]; saveCfg();
+  const el=document.getElementById('tog-'+k);
+  if(el){el.classList.toggle('on',cfg[k]);el.setAttribute('aria-checked',cfg[k]);}
 }
-function updateSetting(key,val){cfg[key]=parseFloat(val)||parseInt(val)||val;}
-function applyTheme(t){
-  cfg.theme=t;
-  // Light is default, dark inverts
-  const root=document.documentElement;
-  if(t==='dark'){
-    root.style.setProperty('--bg','#0d0e16');
-    root.style.setProperty('--bg-grad','linear-gradient(135deg,#0d0e16,#111322,#0e1020)');
-    root.style.setProperty('--glass','rgba(20,22,40,0.82)');
-    root.style.setProperty('--glass-h','rgba(25,28,50,0.92)');
-    root.style.setProperty('--glass-s','rgba(255,255,255,0.06)');
-    root.style.setProperty('--glass-d','rgba(255,255,255,0.04)');
-    root.style.setProperty('--border','rgba(255,255,255,0.12)');
-    root.style.setProperty('--border-s','rgba(255,255,255,0.08)');
-    root.style.setProperty('--shadow','0 8px 32px rgba(0,0,0,0.40)');
-    root.style.setProperty('--t1','#f0f0f6');
-    root.style.setProperty('--t2','#9898b0');
-    root.style.setProperty('--t3','#606080');
-    root.style.setProperty('--t4','#404060');
-  }else if(t==='sport'){
-    root.style.setProperty('--bg','#f0f0f0');
-    root.style.setProperty('--bg-grad','linear-gradient(135deg,#e8e8e8,#f5f5f5,#ebebeb)');
-    root.style.setProperty('--glass','rgba(255,255,255,0.85)');
-    root.style.setProperty('--glass-h','rgba(255,255,255,0.98)');
-    root.style.setProperty('--t1','#111');
-  }else{
-    // Reset to light defaults
-    root.style.cssText='';
-  }
+function setAccent(hex,i){
+  cfg.accent=hex; saveCfg();
+  applyAccentColor(hex);
+  document.querySelectorAll('.swatch').forEach((s,j)=>s.classList.toggle('on',j===i));
 }
-function setAccent(hex,swatchId){
-  cfg.accent=hex;
-  document.documentElement.style.setProperty('--violet',hex);
-  // Convert hex to rgba for derivative vars
+function applyAccentColor(hex){
   const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
-  document.documentElement.style.setProperty('--violet-l',`rgba(${r},${g},${b},0.10)`);
-  document.documentElement.style.setProperty('--violet-b',`rgba(${r},${g},${b},0.22)`);
-  document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('on',s.id===swatchId));
+  const root=document.documentElement;
+  root.style.setProperty('--violet',hex);
+  root.style.setProperty('--violet-l',`hsl(${hex2hsl(hex).h}deg,${hex2hsl(hex).s}%,${Math.min(75,hex2hsl(hex).l+10)}%)`);
+  root.style.setProperty('--violet-m',`rgba(${r},${g},${b},0.18)`);
+  root.style.setProperty('--violet-b',`rgba(${r},${g},${b},0.36)`);
 }
-function copyStreamURL(){
-  if(!sessionId){toast('Aucune session','Créez une session d\'abord','f');return;}
-  const url=APP_URL+'phone.html?session='+sessionId;
-  navigator.clipboard.writeText(url).then(()=>toast('URL copiée',url,'s')).catch(()=>toast('Erreur','Copie manuelle : '+url,'f'));
+function hex2hsl(hex){
+  let r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b);
+  let h=0,s=0,l=(max+min)/2;
+  if(max!==min){const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);
+    if(max===r)h=((g-b)/d+(g<b?6:0))/6;
+    else if(max===g)h=((b-r)/d+2)/6;
+    else h=((r-g)/d+4)/6;}
+  return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)};
 }
-function exportEvents(){
-  if(!evts.length){toast('Aucun événement','Rien à exporter','f');return;}
-  const csv='Temps,Athlète,Points,Technique,Période\n'+evts.map(e=>`${new Date(e.ts*1000).toLocaleTimeString()},${e.a==='r'?'Rouge':'Bleu'},${e.pts},${e.tech},${e.period}`).join('\n');
-  const blob=new Blob([csv],{type:'text/csv'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='wrp_match_'+sessionId+'.csv';a.click();
+function copyURL(){
+  if(!SID){showToast('Aucune session','Créez une session d\'abord','tf');return;}
+  const url=APP_URL+'phone.html?session='+SID;
+  navigator.clipboard.writeText(url).then(()=>showToast('URL copiée','','ts')).catch(()=>prompt('Copiez cette URL :',url));
+}
+function exportCSV(){
+  if(!evts.length){showToast('Rien à exporter','','tf');return;}
+  const hdr='Temps,Athlète,Points,Technique,Période\n';
+  const rows=evts.map(e=>`${new Date(e.ts*1000).toLocaleTimeString()},${e.a==='r'?'Rouge':'Bleu'},${e.pts},${e.tech},${e.period}`).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([hdr+rows],{type:'text/csv'}));
+  a.download='wrp_match_'+(SID||'export')+'.csv';a.click();
 }
 function endSession(){
-  if(!sessionId||!confirm('Terminer la session ?'))return;
-  rtdb.ref('sessions/'+sessionId).update({status:'finished'}).catch(()=>{});
-  if(running)pauseMatch();closeSettings();
-  toast('Session terminée','Toutes les caméras vont se déconnecter','f');
+  if(!SID||!confirm('Terminer la session et déconnecter les caméras ?'))return;
+  fRtdb.ref('sessions/'+SID).update({status:'finished'}).catch(()=>{});
+  if(running)pauseMatch();
+  closeSettings();
+  showToast('Session terminée','Les caméras vont se déconnecter','tf');
 }
 
-/* ════ NAV TABS ═════════════════════════════════════════════ */
-function showTab(tab){
-  document.querySelectorAll('.sb-btn').forEach((b,i)=>b.classList.toggle('active',['match','cameras','events'][i]===tab));
-  document.getElementById('tb-section').textContent=tab==='match'?'Match en cours':tab==='cameras'?'Flux Vidéo':'Événements';
+/* ══════════════════════════════════════════════════════════
+   UI HELPERS
+══════════════════════════════════════════════════════════ */
+function navTo(tab){
+  document.querySelectorAll('.sb-icon[id^=nav-]').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('nav-'+tab);
+  if(el) el.classList.add('active');
+  const titles={match:'Match en cours',cam:'Flux Vidéo',log:'Journal'};
+  document.getElementById('tb-title').textContent=titles[tab]||'WRP';
 }
-
-/* ════ UI HELPERS ═══════════════════════════════════════════ */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open'); pendingPin=null;}
 function addEvt(type,text){
-  const log=document.getElementById('elog-wrap');
-  const now=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const log=document.getElementById('elog');
+  const t=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   const el=document.createElement('div');
   el.className='eitem '+type;
-  el.innerHTML='<span>'+text+'</span><span class="etime">'+now+'</span>';
+  el.innerHTML='<span>'+text+'</span><span class="etime">'+t+'</span>';
   log.prepend(el);
   while(log.children.length>80)log.lastChild.remove();
 }
-function toast(title,sub,type='s'){
+function showToast(title,sub,type='ts'){
+  const ICONS={
+    ts:'<path d="M20 6L9 17l-5-5"/>',
+    tf:'<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    tp:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>',
+    tv:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+  };
   const area=document.getElementById('toast-area');
   const el=document.createElement('div');
   el.className='toast '+type;
-  const icons={s:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>',p:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>',f:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',score:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'};
-  el.innerHTML=`<div class="toast-icon">${icons[type]||icons.s}</div><div class="toast-body"><strong>${title}</strong><span>${sub||''}</span></div>`;
+  el.innerHTML=`<div class="toast-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">${ICONS[type]||ICONS.ts}</svg></div><div class="toast-body"><strong>${title}</strong>${sub?`<span>${sub}</span>`:''}</div>`;
   area.prepend(el);
-  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(20px)';el.style.transition='all .3s';setTimeout(()=>el.remove(),300);},4000);
+  setTimeout(()=>{el.style.transition='all .3s';el.style.opacity='0';el.style.transform='translateX(16px)';setTimeout(()=>el.remove(),320);},4000);
 }
 
-// Keyboard shortcuts
+/* ── Keyboard shortcuts ── */
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT')return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
   if(e.code==='Space'){e.preventDefault();running?pauseMatch():startMatch();}
-  if(e.code==='KeyR'&&e.ctrlKey){e.preventDefault();resetMatch();}
-  if(e.code==='Comma')addScore('r',1,'technique');
-  if(e.code==='Period')addScore('b',1,'technique');
-  if(e.code==='KeyS')openSettings();
-  if(e.code==='Escape'){closeSettings();closePinModal();}
+  else if(e.code==='Comma') addScore('r',1,'technique');
+  else if(e.code==='Period') addScore('b',1,'technique');
+  else if(e.code==='KeyS'&&!e.ctrlKey) openSettings();
+  else if(e.code==='Escape'){closeSettings();closeModal('pin-modal');}
 });
 </script>
 </body>

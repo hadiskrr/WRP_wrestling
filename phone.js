@@ -36,6 +36,9 @@ function showForm() {
       const s = await DB.ref(base() + '/status').once('value');
       if (!s.exists()) throw new Error('Session introuvable. Scannez un nouveau QR code.');
       if (s.val() === 'finished') throw new Error('Cette session est terminée.');
+      const ph = await DB.ref(base() + '/phones').once('value'); let n = 0;
+      ph.forEach(c => { if (c.key !== DEVID && c.val().status === 'connected') n++; });
+      if (n >= WRP.settings.maxPhones) throw new Error('Session complète : ' + WRP.settings.maxPhones + ' téléphones maximum.');
       await start(role);
     } catch (e) { err.textContent = e.message || 'Erreur.'; btn.disabled = false; btn.textContent = 'Réessayer'; }
   };
@@ -63,7 +66,9 @@ async function start(r) {
   const vid = $('vid'); vid.srcObject = stream; await vid.play().catch(() => {});
   $('ov').style.display = 'none'; $('hud').style.display = 'flex';
   $('role-chip').textContent = r.replace('camera_', 'Cam '); $('sid-chip').textContent = SID;
-  setPill('live', 'Caméra active');
+  setPill('live', 'Caméra active'); camInfo(); measureFps();
+  $('lens-btn').onclick = () => nextLens().catch(e => console.warn('[CAM]', e));
+  WRP.log('info', 'téléphone ' + r + ' connecté', SID);
   await register(r);
   localStorage.setItem('wrp_phone_' + SID, JSON.stringify({ role: r }));
   keepAwake();
@@ -72,18 +77,56 @@ async function start(r) {
   listenTTS();
   setPill('live', 'Connexion vidéo…');
   await startRTC(r);
-  initPose();
+  if (WRP.settings.pose) initPose();
 }
 
+// Objectif : le plus grand angle possible. Les navigateurs n'exposent pas l'angle de vue : on lit le nom de l'objectif
+// (« Back Ultra Wide Camera » sur iPhone), puis on règle le zoom au minimum. shortcut: Android sans nom parlant, bouton « Objectif ».
+const ULTRA = /ultra|0[.,]5|grand.?angle/i, FRONT = /front|user|avant|facetime|selfie/i;
+const camOpts = id => ({ audio: false, video: { ...(id ? { deviceId: { exact: id } } : { facingMode: { ideal: 'environment' } }), width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: WRP.settings.fps } } });
+const gum = c => navigator.mediaDevices.getUserMedia(c);
+const backCams = async () => (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && !FRONT.test(d.label));
+async function widest(s) { // zoom minimal : 0,5× quand l'objectif le permet
+  const t = s.getVideoTracks()[0], z = t.getCapabilities && t.getCapabilities().zoom;
+  if (z) await t.applyConstraints({ advanced: [{ zoom: z.min }] }).catch(() => {});
+}
 async function openCamera() {
-  const tries = [
-    { video: { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } },
-    { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } },
-    { video: { width: { ideal: 1280 }, height: { ideal: 720 } } },
-    { video: true },
-  ];
-  for (const c of tries) { try { return await navigator.mediaDevices.getUserMedia({ ...c, audio: false }); } catch (e) { console.warn('[CAM]', e.name); } }
-  throw new Error("Accès à la caméra refusé. Vérifiez les autorisations du navigateur.");
+  let s = null;
+  for (const c of [camOpts(), { video: true, audio: false }]) {
+    try { s = await gum(c); break; } catch (e) { console.warn('[CAM]', e.name); WRP.log('warn', 'caméra : ' + e.name, SID); }
+  }
+  if (!s) throw new Error('Accès à la caméra refusé. Vérifiez les autorisations du navigateur.');
+  if (WRP.settings.lens !== 'main') {
+    const want = localStorage.getItem('wrp_lens'), cams = await backCams();
+    const pick = cams.find(d => d.deviceId === want) || cams.find(d => ULTRA.test(d.label));
+    if (pick && pick.deviceId !== s.getVideoTracks()[0].getSettings().deviceId) {
+      s.getTracks().forEach(t => t.stop()); // Android n'ouvre pas deux objectifs à la fois
+      s = await gum(camOpts(pick.deviceId)).catch(() => gum(camOpts()));
+    }
+  }
+  if (WRP.settings.lens !== 'main') await widest(s);
+  return s;
+}
+async function nextLens() {
+  const cams = await backCams(); if (cams.length < 2) return setPill('', 'Un seul objectif');
+  const cur = stream.getVideoTracks()[0].getSettings().deviceId, nxt = cams[(cams.findIndex(d => d.deviceId === cur) + 1) % cams.length];
+  stream.getTracks().forEach(t => t.stop());
+  const s = await gum(camOpts(nxt.deviceId)).catch(() => null) || await gum(camOpts(cur)).catch(() => null);
+  if (!s) return setPill('err', 'Objectif indisponible');
+  await widest(s);
+  localStorage.setItem('wrp_lens', nxt.deviceId);
+  const t = s.getVideoTracks()[0]; t.contentHint = 'motion';
+  const snd = pc && pc.getSenders().find(x => x.track && x.track.kind === 'video');
+  if (snd) await snd.replaceTrack(t).catch(() => {}); // pas de nouvelle négociation : le flux ne coupe pas
+  stream = s; const v = $('vid'); v.srcObject = s; v.play().catch(() => {});
+  camInfo(); setPill('live', 'Objectif changé'); WRP.log('info', 'objectif : ' + (nxt.label || 'sans nom'), SID);
+}
+function camInfo() { const st = stream.getVideoTracks()[0].getSettings(); $('cam-res').textContent = st.width + '×' + st.height; }
+function measureFps() { // images réellement affichées, pas l'objectif demandé
+  const v = $('vid'); if (!v.requestVideoFrameCallback) return;
+  let n = 0, t0 = performance.now();
+  const f = () => { n++; const t = performance.now(); if (t - t0 >= 1000) { $('cam-fps').textContent = Math.round(n * 1000 / (t - t0)); n = 0; t0 = t; } v.requestVideoFrameCallback(f); };
+  v.requestVideoFrameCallback(f);
 }
 
 // Garde l'écran allumé : un téléphone qui se met en veille coupe le flux
@@ -113,7 +156,7 @@ function initPose() {
   const vid = $('vid');
   if (typeof Pose === 'undefined') { console.warn('[IA] MediaPipe indisponible, flux vidéo seul'); return; }
   pose = new Pose({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/pose/' + f });
-  pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, enableSegmentation: false, minDetectionConfidence: .55, minTrackingConfidence: .5 });
+  pose.setOptions({ modelComplexity: 0, smoothLandmarks: true, enableSegmentation: false, minDetectionConfidence: .55, minTrackingConfidence: .5 });
   pose.onResults(onPose);
   // Boucle propre : camera_utils rouvrirait une 2e fois la caméra et couperait le flux envoyé au PC.
   let busy = false, last = 0;
@@ -162,6 +205,21 @@ function drawSkel(lms) {
 // ── WebRTC : le téléphone propose, le PC répond ──
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
 let sigOff = [], retry = null;
+// La fluidité passe avant la netteté : si le réseau faiblit, la résolution baisse, pas la cadence.
+async function tune() {
+  const snd = pc && pc.getSenders().find(x => x.track && x.track.kind === 'video'); if (!snd) return;
+  const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+  Object.assign(p.encodings[0], { maxFramerate: WRP.settings.fps, maxBitrate: WRP.settings.kbps * 1000 });
+  p.degradationPreference = 'maintain-framerate';
+  await snd.setParameters(p).catch(e => console.warn('[RTC] réglage', e.name));
+}
+// Réglages de l'admin appliqués en direct
+WRP.onSettings(s => {
+  if (!stream) return;
+  stream.getVideoTracks()[0].applyConstraints({ frameRate: { ideal: s.fps } }).catch(() => {});
+  tune();
+  if (!s.pose) { pose = null; clearSkel(); } else if (!pose) initPose();
+});
 async function startRTC(r) {
   if (!stream) return;
   sigOff.forEach(f => f()); sigOff = [];
@@ -169,7 +227,7 @@ async function startRTC(r) {
   const sig = DB.ref(base() + '/webrtc/' + DEVID), q = [];
   await sig.remove().catch(() => {});
   pc = new RTCPeerConnection(ICE);
-  stream.getTracks().forEach(t => pc.addTrack(t, stream));
+  stream.getTracks().forEach(t => { if (t.kind === 'video') t.contentHint = 'motion'; pc.addTrack(t, stream); });
   pc.onicecandidate = e => { if (e.candidate) sig.child('phone_ice').push(JSON.stringify(e.candidate.toJSON())).catch(() => {}); };
   const again = ms => { clearTimeout(retry); retry = setTimeout(() => startRTC(r), ms); };
   pc.oniceconnectionstatechange = () => {
@@ -179,6 +237,7 @@ async function startRTC(r) {
   };
   pc.onconnectionstatechange = () => { if (pc.connectionState === 'disconnected') again(4000); };
   await pc.setLocalDescription(await pc.createOffer());
+  tune();
   await sig.set({ role: r, offeredAt: Date.now(), offer: JSON.stringify({ type: pc.localDescription.type, sdp: pc.localDescription.sdp }) });
 
   const ansRef = sig.child('answer'), iceRef = sig.child('pc_ice');

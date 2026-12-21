@@ -1,6 +1,6 @@
 const c = n => `rgb(var(--${n}) / <alpha-value>)`;
 module.exports = {
-  content: ['./index.html', './phone.html', './*.js', '!./tailwind.config.js', '!./node_modules/**'],
+  content: ['./index.html', './phone.html', './admin.html', './*.js', '!./tailwind.config.js', '!./node_modules/**'],
   theme: {
     extend: {
       colors: {

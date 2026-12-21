@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "admins": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": false } },
+    "config": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "logs": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$id": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['t','type','msg']) && newData.child('msg').isString() && newData.child('msg').val().length < 300 && newData.child('type').isString()"
+      }
+    },
+    "sessions": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".indexOn": ["createdAt"],
+      "$sid": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (root.child('config/maintenance/on').val() !== true && (!data.exists() || data.child('hostUID').val() === auth.uid)))",
+        "phones":  { ".write": "auth != null && root.child('config/maintenance/on').val() !== true" },
+        "webrtc":  { ".write": "auth != null && root.child('config/maintenance/on').val() !== true" },
+        "poses":   { ".write": "auth != null && root.child('config/maintenance/on').val() !== true" }
+      }
+    },
+    "matches": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('config/maintenance/on').val() !== true)"
+    }
+  }
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0b0f">
+<title>WRP — Administration</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tailwind.css">
+</head>
+<body class="min-h-dvh bg-bg text-ink">
+
+<div id="boot" class="fixed inset-0 z-[100] grid place-items-center bg-bg">
+  <div class="size-6 rounded-full border-2 border-accent border-t-transparent opacity-0" style="animation:spin .8s linear infinite,fadein .2s .18s forwards" role="status" aria-label="Chargement"></div>
+</div>
+
+<header class="flex items-center gap-3 border-b border-line bg-surface px-4 py-2 pt-[max(.5rem,env(safe-area-inset-top))]">
+  <span class="font-disp text-xl font-black italic tracking-tight">WRP</span>
+  <span class="label">Administration</span>
+  <a href="index.html" class="btn btn-ghost ml-auto min-h-[44px]">Retour au site</a>
+  <button id="btn-out" class="btn btn-ghost !hidden min-h-[44px]">Déconnexion</button>
+</header>
+
+<!-- Connexion -->
+<main id="v-login" class="!hidden mx-auto w-full max-w-sm p-5">
+  <form id="f-login" class="mt-10 flex flex-col gap-3 rounded-lg border border-line bg-surface p-7">
+    <h1 class="text-lg font-bold">Connexion administrateur</h1>
+    <button type="button" id="btn-google" class="btn btn-soft w-full">Continuer avec Google</button>
+    <input class="field" id="a-em" type="email" placeholder="e-mail" autocomplete="email" aria-label="E-mail" required>
+    <input class="field" id="a-pw" type="password" placeholder="Mot de passe" autocomplete="current-password" aria-label="Mot de passe" required>
+    <p id="a-err" class="min-h-4 text-center text-xs text-red" role="alert"></p>
+    <button class="btn btn-main w-full">Se connecter</button>
+  </form>
+</main>
+
+<!-- Compte non admin -->
+<main id="v-denied" class="!hidden mx-auto w-full max-w-md p-5">
+  <div class="mt-10 flex flex-col gap-3 rounded-lg border border-line bg-surface p-7">
+    <h1 class="text-lg font-bold">Accès réservé</h1>
+    <p class="text-sm text-mute">Ce compte n'est pas administrateur. Pour le devenir, ajoutez cet identifiant dans la console Firebase : Realtime Database, nœud <code class="font-mono text-ink">admins</code>, clé = l'identifiant, valeur = <code class="font-mono text-ink">true</code>.</p>
+    <code id="uid" class="break-all rounded-md border border-line bg-raised px-3 py-2 font-mono text-xs"></code>
+    <button id="btn-copy" class="btn btn-soft">Copier l'identifiant</button>
+  </div>
+</main>
+
+<!-- Administration -->
+<main id="v-admin" class="!hidden mx-auto grid w-full max-w-5xl gap-4 p-4 lg:grid-cols-2">
+
+  <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5" aria-labelledby="h-maint">
+    <div class="flex items-center gap-2">
+      <h2 id="h-maint" class="text-base font-bold">Maintenance</h2>
+      <span id="m-state" class="ml-auto rounded-full border border-line px-3 py-1 text-[11px] font-bold text-mute">Site ouvert</span>
+    </div>
+    <label class="label" for="m-msg">Message affiché aux visiteurs</label>
+    <textarea id="m-msg" class="field min-h-20" maxlength="200" placeholder="Le site est en pause pour quelques améliorations."></textarea>
+    <label class="label" for="m-until">Retour prévu (facultatif)</label>
+    <input id="m-until" class="field" type="datetime-local">
+    <div class="flex flex-wrap gap-2">
+      <button id="btn-maint" class="btn btn-main min-h-[44px]"></button>
+      <button id="btn-maint-save" class="btn btn-soft min-h-[44px]">Enregistrer le message</button>
+    </div>
+    <p class="text-xs text-dim">Les administrateurs continuent de voir le site. Les autres comptes ne peuvent plus créer ni modifier de session.</p>
+  </section>
+
+  <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5" aria-labelledby="h-set">
+    <h2 id="h-set" class="text-base font-bold">Réglages caméra et site</h2>
+    <label class="label" for="s-fps">Images par seconde visées</label>
+    <select id="s-fps" class="field"><option value="30">30</option><option value="60">60</option></select>
+    <label class="label" for="s-kbps">Débit vidéo maximal (kb/s par téléphone)</label>
+    <input id="s-kbps" class="field" type="number" min="500" max="8000" step="100">
+    <label class="label" for="s-lens">Objectif</label>
+    <select id="s-lens" class="field"><option value="auto">Automatique (le plus grand angle)</option><option value="wide">Grand angle forcé</option><option value="main">Objectif principal</option></select>
+    <label class="label" for="s-max">Téléphones maximum par session</label>
+    <input id="s-max" class="field" type="number" min="1" max="8">
+    <label class="flex min-h-[44px] items-center gap-3 text-sm"><input id="s-pose" type="checkbox" class="size-5 accent-[rgb(var(--accent))]">Détection du squelette activée</label>
+    <button id="btn-set" class="btn btn-main min-h-[44px] self-start">Appliquer</button>
+    <p class="text-xs text-dim">Les téléphones connectés appliquent les changements en direct.</p>
+  </section>
+
+  <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 lg:col-span-2" aria-labelledby="h-sess">
+    <div class="flex flex-wrap items-center gap-2">
+      <h2 id="h-sess" class="text-base font-bold">Sessions récentes</h2>
+      <button id="btn-refresh" class="btn btn-ghost ml-auto min-h-[44px]">Actualiser</button>
+      <button id="btn-close-all" class="btn btn-soft min-h-[44px]">Tout fermer</button>
+    </div>
+    <div id="sess-list" class="flex flex-col gap-2" aria-live="polite"></div>
+  </section>
+
+  <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 lg:col-span-2" aria-labelledby="h-log">
+    <div class="flex flex-wrap items-center gap-2">
+      <h2 id="h-log" class="text-base font-bold">Logs</h2>
+      <span id="log-n" class="text-xs text-dim"></span>
+      <select id="log-type" class="field !w-auto" aria-label="Type">
+        <option value="">Tous</option><option>info</option><option>warn</option><option>error</option><option>auth</option><option>match</option><option>admin</option>
+      </select>
+      <input id="log-q" class="field !w-48" type="search" placeholder="Rechercher" aria-label="Rechercher dans les logs">
+      <button id="btn-csv" class="btn btn-soft min-h-[44px]">Export CSV</button>
+      <button id="btn-clear" class="btn btn-ghost min-h-[44px]">Vider</button>
+    </div>
+    <ul id="log-list" class="max-h-[28rem] overflow-y-auto rounded-md border border-line bg-raised font-mono text-xs"></ul>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="firebase-init.js"></script>
+<script src="wrp-core.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -75,7 +75,8 @@ $('btn-google').onclick = () => FA.signInWithPopup(new firebase.auth.GoogleAuthP
 $('btn-logout').onclick = () => { if (confirm('Se déconnecter ?')) FA.signOut(); };
 
 FA.onAuthStateChanged(u => {
-  $('boot').remove();
+  $('boot')?.remove();
+  if (u) WRP.log('auth', 'arbitre connecté');
   $('auth').style.display = u ? 'none' : 'grid';
   $('app').style.display = u ? 'flex' : 'none';
   if (!u) return;
@@ -90,6 +91,8 @@ FA.onAuthStateChanged(u => {
   setDisc(S.disc);
   layoutBubble();
 });
+
+WRP.onAdmin(adm => $('admin-link').classList.toggle('!hidden', !adm));
 
 // ═══ Session ═══
 function saveS() {
@@ -121,8 +124,9 @@ async function newSession() {
     $('winner-area').textContent = '';
     openSession();
     addEvt('s', 'Session créée · ' + S.disc);
+    WRP.log('info', 'session créée · ' + S.disc, sid);
     toast('Session créée', 'Scannez le QR code', 'ok');
-  } catch (e) { console.error(e); toast('Erreur', e.message, 'err'); }
+  } catch (e) { console.error(e); WRP.log('error', 'session : ' + e.message); toast('Erreur', e.message, 'err'); }
   $('btn-new').disabled = false;
 }
 // Branche l'interface sur la session courante (création ou restauration)
@@ -375,6 +379,7 @@ function endMatch(forced) {
     else w = S.evts.length ? S.evts[S.evts.length - 1].a : 'draw';
   }
   const label = w === 'draw' ? 'Égalité' : 'Victoire ' + NAME[w].toLowerCase();
+  WRP.log('match', label + ' ' + S.r + '-' + S.b, S.sid);
   const pill = el('div', 'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide ' + ({ r: 'border-red/30 bg-red/15 text-red', b: 'border-blue/30 bg-blue/15 text-blue', draw: 'border-accent/30 bg-accent/15 text-accent' })[w]);
   pill.append(icon('trophy'), document.createTextNode(label));
   $('winner-area').replaceChildren(pill);

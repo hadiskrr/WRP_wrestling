@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Jetons WRP (WCM) : tout vient de cette liste */
+:root {
+  color-scheme: dark;
+  --bg: 10 11 15; --surface: 20 22 29; --raised: 27 30 39;
+  --ink: 240 240 248; --mute: 150 150 176; --dim: 115 115 140;
+  --accent: 124 111 255; --red: 255 77 61; --blue: 77 159 255; --green: 34 212 122; --amber: 255 184 77;
+
+  /* variables attendues par bubble-nav.css */
+  --s-1: 4px; --s-2: 8px; --s-4: 16px; --r-pill: 999px; --control-h: 36px;
+  --surface-2: rgb(255 255 255 / .05);
+  --text: rgb(var(--ink)); --text-muted: rgb(var(--mute)); --focus: rgb(var(--accent));
+  --d-base: 200ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+}
+
+html { font-size: 14px; }
+body { @apply bg-bg text-ink font-sans antialiased; }
+:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+
+.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.i-lg { width: 20px; height: 20px; }
+
+@layer components {
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-[13px] font-bold transition duration-fast disabled:cursor-not-allowed disabled:opacity-30 active:scale-[.97]; }
+  .btn-main { @apply bg-accent text-white hover:brightness-110; }
+  .btn-soft { @apply border border-line bg-white/5 text-ink hover:bg-white/10; }
+  .btn-ghost { @apply border border-line text-mute hover:bg-white/5 hover:text-ink; }
+  .field { @apply min-h-[44px] w-full rounded-md border border-line bg-white/5 px-3 text-[16px] text-ink outline-none transition duration-fast placeholder:text-dim focus:border-accent; }
+  .label { @apply text-[10px] font-extrabold uppercase tracking-[.2em] text-dim; }
+  .section { @apply flex flex-col gap-3 border-b border-line p-4; }
+}
+
+/* La bulle : pastille accent translucide, texte clair sur l'onglet actif */
+.wcm-bubble { background: rgb(var(--accent) / .25); }
+.wcm-bubble-group > .is-active { color: rgb(var(--ink)); }
+
+.pop { animation: pop .22s var(--ease-out); }
+@keyframes pop { 50% { transform: scale(1.12); } }
+@keyframes blink { 50% { opacity: .45; } }
+.blink { animation: blink 1s infinite; }
+@keyframes pulse-soft { 50% { opacity: .5; } }
+.skeleton { background: rgb(255 255 255 / .04); animation: pulse-soft 2s infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@keyframes fadein { to { opacity: 1; } }
+
+/* Interrupteur */
+.sw { position: relative; width: 36px; height: 20px; flex-shrink: 0; border-radius: 999px; background: rgb(255 255 255 / .14); transition: background var(--d-base); }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform var(--d-base) var(--ease-out); }
+.sw[aria-checked="true"] { background: rgb(var(--accent)); }
+.sw[aria-checked="true"]::after { transform: translateX(16px); }
+.sw { min-height: 20px; }

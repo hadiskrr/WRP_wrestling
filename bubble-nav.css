@@ -1,0 +1,57 @@
+/* WCM : style de la bulle. Dépend des jetons de tokens.css. */
+
+.wcm-bubble-group {
+  position: relative;
+  display: inline-flex;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  isolation: isolate;
+}
+
+.wcm-bubble {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--surface);
+  clip-path: inset(0 100% 0 0);
+  will-change: clip-path;
+}
+
+.wcm-bubble-group > :not(.wcm-bubble) {
+  position: relative;
+  z-index: 1;
+  min-height: var(--control-h);
+  padding: 0 var(--s-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--d-base) var(--ease-out);
+}
+
+.wcm-bubble-group > .is-active { color: var(--text); }
+.wcm-bubble-group > :not(.wcm-bubble):hover { color: var(--text); }
+
+/* Le retour de focus est indépendant de la bulle */
+.wcm-bubble-group > :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+@media (prefers-contrast: more) {
+  .wcm-bubble { background: var(--text); }
+  .wcm-bubble-group > .is-active { color: var(--bg); }
+}

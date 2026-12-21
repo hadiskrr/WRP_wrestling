@@ -1,78 +1,121 @@
-# WRP, Wrestling Referee Pro
+<div align="center">
  
-Un outil d'arbitrage de lutte qui tient dans un navigateur. Un ordinateur sert de table de marque, des téléphones servent de caméras autour du tapis. Pas d'application à installer.
+# WRP
  
-Site : https://hadiskrr.github.io/WRP_wrestling/
+### Wrestling Referee Pro
+ 
+Arbitrer, filmer et coacher un combat de lutte, depuis un simple navigateur.
+ 
+![Statut](https://img.shields.io/badge/statut-en%20maintenance-f59e0b?style=for-the-badge)
+![Firebase](https://img.shields.io/badge/Firebase-temps%20r%C3%A9el-ffca28?style=for-the-badge&logo=firebase&logoColor=black)
+![Tailwind](https://img.shields.io/badge/Tailwind-CSS-38bdf8?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![WebRTC](https://img.shields.io/badge/vid%C3%A9o-WebRTC-7c6fff?style=for-the-badge)
+ 
+</div>
+ 
+> [!WARNING]
+> **Le site est en maintenance.** Il est mis en pause le temps d'une refonte : nouvelle interface, caméra grand angle, page d'administration. Il revient bientôt. Ce dépôt reste ouvert pour suivre l'avancement.
+ 
+<br>
+ 
+## En bref
+ 
+| | |
+| --- | --- |
+| **L'arbitre** | Un ordinateur sert de table de marque : score, chrono, sanctions, vidéos |
+| **Les caméras** | Des téléphones, un par angle, rejoints en scannant un QR code |
+| **Le coach** | Le squelette des lutteurs dessiné en direct sur la vidéo |
+| **L'administrateur** | Une page pour couper le site, régler les caméras et lire les journaux |
+ 
+Rien à installer : tout passe par le navigateur.
+ 
+<br>
  
 ## Ce que ça fait
  
-- **Arbitrer un combat.** Score rouge et bleu, chrono, périodes, avertissements, passivité, tombé. Le logiciel connaît le seuil de supériorité technique de chaque discipline (lutte libre, gréco-romaine, féminine).
-- **Filmer le tapis.** On scanne un QR code avec un téléphone, il devient une caméra. Jusqu'à quatre téléphones, vus en direct sur l'écran de l'arbitre.
-- **Aider le coach.** Chaque téléphone repère le squelette des lutteurs, et le dessin apparaît sur la vidéo.
-- **Annoncer à voix haute.** Les points et les sanctions sont dits par la synthèse vocale, sur l'ordinateur et sur les téléphones.
-- **Garder une trace.** Le résultat de chaque combat est enregistré, et un export CSV s'ouvre dans Excel.
-- **Se piloter à distance.** Une page administrateur permet de mettre le site en pause, de régler les caméras et de lire les journaux d'événements.
+**Arbitrage.** Score rouge et bleu, chrono, périodes, avertissements, passivité et tombé. Chaque discipline (libre, gréco-romaine, féminine) a son seuil de supériorité technique. Les annonces sont dites à voix haute.
+ 
+**Vidéo.** Jusqu'à quatre caméras en direct. Le téléphone choisit l'objectif le plus large quand il le reconnaît et vise la cadence la plus fluide possible.
+ 
+**Mémoire.** Le résultat de chaque combat est enregistré. Un export CSV s'ouvre directement dans Excel.
+ 
+**Contrôle.** L'administrateur met le site en pause avec un message, règle les caméras et consulte les logs, sans toucher au code.
+ 
+<br>
  
 ## Comment ça marche
  
-```
-   Téléphone (caméra)          Firebase           Ordinateur (arbitre)
-   ──────────────────      ───────────────      ─────────────────────
-   filme le tapis      ──►  sert de boîte   ──►  affiche les vidéos,
-   repère les lutteurs      aux lettres :        tient le score et
-                            session, pose,       le chrono
-                            réglages
-          └────────────── la vidéo passe directement ──────────────┘
+```mermaid
+flowchart LR
+    T["Téléphone<br/>filme le tapis<br/>repère les lutteurs"]
+    F[("Firebase<br/>session, pose,<br/>réglages")]
+    P["Ordinateur<br/>affiche les vidéos<br/>score et chrono"]
+    A["Admin<br/>pause, réglages, logs"]
+ 
+    T -- "position des lutteurs" --> F
+    F -- "squelettes" --> P
+    T == "vidéo en direct (WebRTC)" ==> P
+    A -- "pilote" --> F
+    F -- "réglages et pause" --> T
+    F -- "pause" --> P
 ```
  
-La vidéo ne transite pas par un serveur : elle va du téléphone à l'ordinateur en direct (WebRTC). Firebase sert seulement à mettre les appareils en relation et à garder les données légères : code de session, position des lutteurs, réglages.
+La vidéo va directement du téléphone à l'ordinateur, sans passer par un serveur. Firebase met les appareils en relation et garde les données légères : code de session, position des lutteurs, réglages.
+ 
+<br>
  
 ## Les trois pages
  
-| Page | Pour qui | À quoi elle sert |
+| Page | Pour qui | Rôle |
 | --- | --- | --- |
-| `index.html` | L'arbitre, sur ordinateur | Tableau de bord : combat, vidéos, journal |
-| `phone.html` | Chaque caméra, sur téléphone | Filme et envoie. On y arrive en scannant le QR code |
+| `index.html` | L'arbitre, sur ordinateur | Combat, vidéos, journal |
+| `phone.html` | Chaque caméra, sur téléphone | Filme et envoie. On y arrive par le QR code |
 | `admin.html` | L'administrateur | Maintenance, réglages, sessions, logs |
+ 
+<br>
  
 ## Utiliser WRP
  
 1. Ouvrir le site sur l'ordinateur et se connecter (e-mail ou Google).
-2. Choisir la discipline puis cliquer sur **Nouvelle session**. Un QR code apparaît.
-3. Sur chaque téléphone, scanner le QR code, choisir son rôle (caméra 1 à 4) et autoriser la caméra.
-4. Lancer le chrono et arbitrer. Les raccourcis clavier : `Espace` pour démarrer ou mettre en pause, `Échap` pour fermer une fenêtre.
+2. Choisir la discipline, puis **Nouvelle session**. Un QR code apparaît.
+3. Sur chaque téléphone : scanner le QR code, choisir son rôle (caméra 1 à 4), autoriser la caméra.
+4. Lancer le chrono et arbitrer. `Espace` démarre ou met en pause, `Échap` ferme une fenêtre.
  
-Pour la caméra, le téléphone choisit seul l'objectif le plus large quand il peut le reconnaître. Un bouton **Objectif** permet de changer à la main si besoin. Mieux vaut brancher le téléphone sur secteur : filmer et analyser vide vite une batterie.
+> [!TIP]
+> Branchez les téléphones sur secteur : filmer et analyser vide une batterie vite. Si l'objectif grand angle n'est pas choisi tout seul, le bouton **Objectif** change de caméra à la main.
  
-## Ce qu'il y a dans le dépôt
+<br>
+ 
+## Dans le dépôt
  
 | Fichier | Rôle |
 | --- | --- |
 | `index.html`, `app.js` | Tableau de bord de l'arbitre |
 | `phone.html`, `phone.js` | Page caméra |
 | `admin.html`, `admin.js` | Page administrateur |
-| `wrp-core.js` | Ce que les trois pages partagent : page de maintenance, logs, réglages |
+| `wrp-core.js` | Partagé par les trois pages : maintenance, logs, réglages |
 | `firebase-init.js` | Connexion au projet Firebase |
-| `database.rules.json` | Règles de sécurité de la base de données |
-| `input.css`, `tailwind.config.js` | Le style, écrit avec Tailwind CSS |
+| `database.rules.json` | Règles de sécurité de la base |
+| `input.css`, `tailwind.config.js` | Le style, en Tailwind CSS |
 | `bubble-nav.js`, `bubble-nav.css`, `icons.svg` | Navigation animée et icônes |
-| `.github/workflows/deploy.yml` | Publication automatique sur GitHub Pages |
+| `.github/workflows/deploy.yml` | Mise en ligne automatique sur GitHub Pages |
  
-## Les outils derrière
+<br>
  
-- HTML, CSS (Tailwind) et JavaScript, sans framework.
-- Firebase : connexion des comptes, base de données en temps réel, Firestore pour l'historique.
-- WebRTC pour la vidéo, MediaPipe pour repérer les lutteurs.
-- GitHub Pages et GitHub Actions pour la mise en ligne.
+## Les outils
+ 
+HTML, CSS avec Tailwind et JavaScript, sans framework. Firebase pour les comptes, la base en temps réel et l'historique. WebRTC pour la vidéo, MediaPipe pour repérer les lutteurs. GitHub Pages et GitHub Actions pour la mise en ligne.
+ 
+<br>
  
 ## Le lancer chez soi
  
 Il faut un compte Firebase gratuit et Node.js.
  
-1. Créer un projet Firebase, activer l'authentification (e-mail, Google, anonyme), la base **Realtime Database** et **Firestore**.
-2. Remplacer les identifiants dans `firebase-init.js` par ceux de votre projet.
-3. Coller le contenu de `database.rules.json` dans l'onglet Règles de Realtime Database, puis publier.
-4. Construire le style, puis ouvrir les pages avec n'importe quel petit serveur local :
+1. Créer un projet Firebase : authentification (e-mail, Google, anonyme), **Realtime Database** et **Firestore**.
+2. Mettre les identifiants de votre projet dans `firebase-init.js`.
+3. Coller `database.rules.json` dans l'onglet Règles de Realtime Database, puis publier.
+4. Construire le style et servir les pages :
  
 ```bash
 npm install
@@ -80,26 +123,26 @@ npm run build
 npx serve .
 ```
  
-Les caméras ne fonctionnent que sur `localhost` ou en `https`, c'est une règle des navigateurs.
+Les caméras ne marchent que sur `localhost` ou en `https`, c'est une règle des navigateurs.
  
-## L'administration
+<br>
+ 
+## Administration
  
 Un compte devient administrateur quand son identifiant est ajouté à la main dans la base, sous `admins`, avec la valeur `true`. Le site ne peut pas le faire lui-même, c'est voulu. L'identifiant s'affiche sur `admin.html` après connexion.
  
-Un administrateur peut mettre le site en pause avec un message pour les visiteurs, régler le nombre d'images par seconde et le débit des caméras, fermer des sessions, et consulter ou exporter les journaux.
+> [!IMPORTANT]
+> Le code est public, donc la sécurité ne repose pas sur le secret des pages. Elle est dans les règles de la base de données : sans elles, rien n'est protégé.
  
-Le code est public, la sécurité ne repose donc pas sur le secret des pages : elle est dans les règles de la base. Sans ces règles publiées, rien n'est protégé.
+<br>
  
 ## Où en est le projet
  
-Fonctionne : arbitrage, vidéo multi-caméras, squelettes, voix, export, administration.
- 
-Pas encore fait :
- 
-- un serveur TURN, pour les réseaux de salle qui bloquent la vidéo directe
-- l'annulation de la dernière action
-- l'historique des combats et les fiches athlètes
-- des essais sur de vrais téléphones et de vrais tournois
- 
-Les règles de points exactes de chaque discipline doivent encore être comparées au règlement officiel de la fédération.
+| Fonctionne | À venir |
+| --- | --- |
+| Arbitrage complet | Serveur TURN pour les réseaux de salle qui bloquent la vidéo |
+| Vidéo multi-caméras | Annulation de la dernière action |
+| Squelettes et voix | Historique des combats, fiches athlètes |
+| Export CSV | Essais sur de vrais tournois |
+| Administration | Règles de points à confronter au règlement officiel |
  

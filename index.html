@@ -2,223 +2,28 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0b0f">
-<title>WRP — Wrestling Referee Pro</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,700;0,900;1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tailwind.css">
-<link rel="stylesheet" href="bubble-nav.css">
+<title>WRP — Maintenance</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0a0b0f;color:#f0f0f8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+main{max-width:360px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.logo{font-size:48px;font-weight:900;font-style:italic;letter-spacing:-3px;line-height:1}
+.tag{font-size:10px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#73738c}
+h1{font-size:20px;font-weight:700;margin-top:8px}
+p{font-size:14px;line-height:1.6;color:#9696b0}
+.bar{width:48px;height:3px;border-radius:2px;background:#7c6fff}
+</style>
 </head>
-<body class="min-h-dvh">
-
-<!-- Chargement : le spinner n'apparaît qu'après 180 ms -->
-<div id="boot" class="fixed inset-0 z-[100] grid place-items-center bg-bg">
-  <div class="size-6 rounded-full border-2 border-accent border-t-transparent opacity-0" style="animation:spin .8s linear infinite,fadein .2s .18s forwards" role="status" aria-label="Chargement"></div>
-</div>
-
-<!-- Connexion -->
-<main id="auth" class="fixed inset-0 z-50 hidden place-items-center overflow-y-auto bg-bg p-5">
-  <form id="auth-form" class="flex w-full max-w-sm flex-col items-center gap-3 rounded-lg border border-line bg-surface p-8 shadow-pop">
-    <div class="font-disp text-5xl font-black italic leading-none tracking-tighter">WRP</div>
-    <div class="label">Wrestling Referee Pro</div>
-    <p class="mb-1 text-center text-sm text-mute">Connectez-vous pour ouvrir le tableau d'arbitrage.</p>
-    <button type="button" id="btn-google" class="btn btn-soft w-full">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908C16.658 12.075 17.64 10.767 17.64 9.2z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/></svg>
-      Continuer avec Google
-    </button>
-    <div class="flex w-full items-center gap-3 text-xs text-dim"><span class="h-px flex-1 bg-line"></span>ou<span class="h-px flex-1 bg-line"></span></div>
-    <input class="field" id="a-em" type="email" placeholder="arbitre@club.fr" autocomplete="email" aria-label="Email" required>
-    <input class="field" id="a-pw" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password" aria-label="Mot de passe" required minlength="6">
-    <p id="auth-err" class="min-h-4 text-center text-xs text-red" role="alert"></p>
-    <button class="btn btn-main w-full" id="btn-auth">Se connecter</button>
-    <p class="text-xs text-dim">Pas de compte ? <button type="button" id="auth-switch" class="font-semibold text-accent hover:underline">Créer un compte</button></p>
-  </form>
+<body>
+<main>
+  <div class="logo">WRP</div>
+  <div class="tag">Wrestling Referee Pro</div>
+  <div class="bar"></div>
+  <h1>Maintenance en cours</h1>
+  <p>Le site est en pause pour quelques améliorations. Il revient bientôt.</p>
 </main>
-
-<!-- Application -->
-<div id="app" class="hidden min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
-
-  <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-2 pt-[max(.5rem,env(safe-area-inset-top))]">
-    <span class="font-disp text-xl font-black italic tracking-tight">WRP</span>
-    <div id="disc" class="wcm-bubble-group" role="group" aria-label="Discipline">
-      <button type="button" data-d="libre" class="is-active">Lutte libre</button>
-      <button type="button" data-d="greco">Gréco-romaine</button>
-      <button type="button" data-d="feminin">Féminine</button>
-    </div>
-    <div id="sess-chip" class="ml-auto hidden items-center gap-2 rounded-full border border-line bg-white/5 px-3 py-1 text-xs text-mute">
-      <span class="size-1.5 rounded-full bg-green blink"></span>Session <b id="sess-id" class="font-mono tracking-widest text-ink"></b>
-    </div>
-    <button id="btn-new" class="btn btn-main min-h-[44px] max-lg:ml-auto"><svg class="i" aria-hidden="true"><use href="icons.svg#i-plus"/></svg>Nouvelle session</button>
-    <button id="btn-settings" class="btn btn-ghost size-11 !px-0" aria-label="Paramètres"><svg class="i i-lg" aria-hidden="true"><use href="icons.svg#i-sliders"/></svg></button>
-    <button id="btn-logout" class="btn btn-ghost gap-2 !pl-1.5" aria-label="Se déconnecter">
-      <span id="tb-av" class="grid size-8 place-items-center overflow-hidden rounded-full bg-accent/20 text-xs font-bold text-accent">?</span>
-      <span id="tb-name" class="hidden max-w-24 truncate sm:inline"></span>
-      <svg class="i" aria-hidden="true"><use href="icons.svg#i-logout"/></svg>
-    </button>
-  </header>
-
-  <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
-
-    <!-- Colonne gauche -->
-    <main class="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:border-r lg:border-line">
-
-      <!-- Score -->
-      <section class="grid shrink-0 grid-cols-[1fr_auto_1fr] border-b border-line bg-surface" aria-label="Tableau de score">
-        <div id="sh-r" class="flex items-center gap-3 p-3 transition-colors duration-base sm:gap-4 sm:p-4">
-          <div class="flex min-w-0 flex-col gap-0.5">
-            <span class="text-[10px] font-extrabold tracking-[.3em] text-red">ROUGE</span>
-            <input id="nm-r" value="Athlète rouge" maxlength="30" class="w-full min-w-0 max-w-36 border-b border-transparent bg-transparent text-[13px] font-semibold text-mute outline-none hover:border-line focus:border-accent focus:text-ink" aria-label="Nom de l'athlète rouge">
-            <div id="fps-r" class="flex gap-1" aria-label="Fautes rouge"></div>
-          </div>
-          <div id="score-r" class="font-disp text-6xl font-black leading-[.85] tracking-tighter text-red tabular-nums sm:text-7xl lg:text-8xl" aria-live="polite">0</div>
-        </div>
-
-        <div class="flex min-w-28 flex-col items-center justify-center gap-1.5 border-x border-line px-3 py-2 sm:min-w-44 sm:px-6">
-          <div id="chrono" class="font-disp text-4xl font-bold leading-none tracking-tight text-dim tabular-nums sm:text-5xl">3:00</div>
-          <div class="flex gap-1.5" aria-hidden="true"><i id="pd1" class="size-[7px] rounded-full bg-accent"></i><i id="pd2" class="size-[7px] rounded-full bg-dim"></i></div>
-          <div id="period-lbl" class="label">Période 1</div>
-          <div id="winner-area" aria-live="assertive"></div>
-        </div>
-
-        <div id="sh-b" class="flex flex-row-reverse items-center gap-3 p-3 transition-colors duration-base sm:gap-4 sm:p-4">
-          <div class="flex min-w-0 flex-col items-end gap-0.5">
-            <span class="text-[10px] font-extrabold tracking-[.3em] text-blue">BLEU</span>
-            <input id="nm-b" value="Athlète bleu" maxlength="30" class="w-full min-w-0 max-w-36 border-b border-transparent bg-transparent text-right text-[13px] font-semibold text-mute outline-none hover:border-line focus:border-accent focus:text-ink" aria-label="Nom de l'athlète bleu">
-            <div id="fps-b" class="flex flex-row-reverse gap-1" aria-label="Fautes bleu"></div>
-          </div>
-          <div id="score-b" class="font-disp text-6xl font-black leading-[.85] tracking-tighter text-blue tabular-nums sm:text-7xl lg:text-8xl" aria-live="polite">0</div>
-        </div>
-      </section>
-
-      <!-- Boutons de points (générés par app.js) -->
-      <section id="score-bar" class="grid shrink-0 grid-cols-4 border-b border-line lg:grid-cols-[repeat(4,1fr)_120px_repeat(4,1fr)]" aria-label="Ajouter des points"></section>
-
-      <!-- Vidéo -->
-      <section class="flex min-h-0 flex-1 flex-col" aria-label="Flux vidéo">
-        <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-4 py-1.5">
-          <span class="mr-auto text-[11px] font-bold text-mute">Flux caméras</span>
-          <div id="layout" class="flex gap-0.5 rounded-sm bg-white/5 p-0.5" role="group" aria-label="Disposition">
-            <button type="button" data-n="4" class="rounded-[6px] px-2 py-1.5 text-[11px] font-bold text-dim hover:text-ink aria-pressed:bg-accent/20 aria-pressed:text-ink" aria-pressed="true">4</button>
-            <button type="button" data-n="2" class="rounded-[6px] px-2 py-1.5 text-[11px] font-bold text-dim hover:text-ink aria-pressed:bg-accent/20 aria-pressed:text-ink" aria-pressed="false">2</button>
-            <button type="button" data-n="1" class="rounded-[6px] px-2 py-1.5 text-[11px] font-bold text-dim hover:text-ink aria-pressed:bg-accent/20 aria-pressed:text-ink" aria-pressed="false">1</button>
-          </div>
-          <button id="mat-btn" class="btn btn-ghost !min-h-9 !px-3 text-[11px] aria-pressed:border-accent/40 aria-pressed:bg-accent/15 aria-pressed:text-ink" aria-pressed="false">Cercle du tapis</button>
-          <button id="skel-btn" class="btn btn-ghost !min-h-9 !px-3 text-[11px] aria-pressed:border-accent/40 aria-pressed:bg-accent/15 aria-pressed:text-ink" aria-pressed="true">Squelettes IA</button>
-        </div>
-        <div id="vgrid" class="grid min-h-[56vw] flex-1 grid-cols-2 gap-2 p-2.5 lg:min-h-0"></div>
-      </section>
-    </main>
-
-    <!-- Colonne droite -->
-    <aside class="w-full shrink-0 bg-surface lg:w-72 lg:overflow-y-auto" aria-label="Contrôles">
-
-      <section class="section">
-        <h2 class="label">Connexion des caméras</h2>
-        <div class="flex flex-col items-center gap-2">
-          <div id="qr-box" class="grid size-36 place-items-center overflow-hidden rounded-md bg-white p-2 text-center text-[11px] leading-snug text-neutral-500">Créez une session pour afficher le QR code</div>
-          <div class="text-[11px] text-dim">Scannez avec l'appareil photo. Aucun compte requis.</div>
-        </div>
-        <div id="plist" class="flex flex-col gap-1" aria-live="polite"></div>
-      </section>
-
-      <section class="section">
-        <h2 class="label">Contrôle du match</h2>
-        <div class="flex flex-col gap-1.5">
-          <button id="btn-start" class="btn btn-main" disabled><svg class="i" aria-hidden="true"><use href="icons.svg#i-play"/></svg>Démarrer</button>
-          <button id="btn-pause" class="btn btn-soft" disabled><svg class="i" aria-hidden="true"><use href="icons.svg#i-pause"/></svg>Pause</button>
-          <button id="btn-reset" class="btn btn-ghost"><svg class="i" aria-hidden="true"><use href="icons.svg#i-reset"/></svg>Réinitialiser</button>
-        </div>
-        <div id="passiv-box" class="hidden rounded-md border border-amber/20 bg-amber/10 p-2">
-          <div class="mb-1 flex justify-between text-[10px] font-bold text-amber"><span id="passiv-lbl"></span><span id="passiv-t">0 s</span></div>
-          <div class="h-[3px] overflow-hidden rounded-full bg-white/10"><div id="passiv-fill" class="h-full w-0 rounded-full bg-amber transition-[width] duration-1000 ease-linear"></div></div>
-        </div>
-      </section>
-
-      <section class="section">
-        <h2 class="label">Sanctions</h2>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button data-foul="r" class="flex min-h-11 flex-col items-center justify-center rounded-md border border-red/30 bg-red/15 text-[11px] font-bold text-red transition duration-fast hover:bg-red/25 active:scale-95">Faute rouge<span class="text-[9px] font-normal opacity-70">+1 point bleu</span></button>
-          <button data-foul="b" class="flex min-h-11 flex-col items-center justify-center rounded-md border border-blue/30 bg-blue/15 text-[11px] font-bold text-blue transition duration-fast hover:bg-blue/25 active:scale-95">Faute bleu<span class="text-[9px] font-normal opacity-70">+1 point rouge</span></button>
-          <button data-passiv="r" class="flex min-h-11 flex-col items-center justify-center rounded-md border border-amber/30 bg-amber/15 text-[11px] font-bold text-amber transition duration-fast hover:bg-amber/25 active:scale-95">Passivité rouge<span class="text-[9px] font-normal opacity-70">Chrono 30 s</span></button>
-          <button data-passiv="b" class="flex min-h-11 flex-col items-center justify-center rounded-md border border-amber/30 bg-amber/15 text-[11px] font-bold text-amber transition duration-fast hover:bg-amber/25 active:scale-95">Passivité bleu<span class="text-[9px] font-normal opacity-70">Chrono 30 s</span></button>
-        </div>
-      </section>
-
-      <section class="section border-b-0">
-        <div class="flex items-center justify-between">
-          <h2 class="label">Journal</h2>
-          <button id="btn-clearlog" class="text-[11px] text-dim hover:text-ink">Effacer</button>
-        </div>
-        <div id="elog" class="flex max-h-40 flex-col gap-1 overflow-y-auto" role="log" aria-label="Journal des événements"></div>
-      </section>
-    </aside>
-  </div>
-</div>
-
-<!-- Paramètres -->
-<aside id="drawer" class="fixed inset-y-0 right-0 z-40 flex w-80 max-w-full translate-x-full flex-col border-l border-line bg-raised shadow-pop transition-transform duration-base data-[open]:translate-x-0" aria-label="Paramètres" inert>
-  <div class="flex items-center justify-between border-b border-line p-4">
-    <h2 class="text-[15px] font-bold">Paramètres</h2>
-    <button id="btn-drawer-close" class="btn btn-ghost size-11 !px-0" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button>
-  </div>
-  <div class="flex flex-1 flex-col gap-5 overflow-y-auto p-4 text-[13px]">
-    <div class="flex flex-col gap-2.5">
-      <h3 class="label border-b border-line pb-1.5">Match</h3>
-      <label class="flex items-center justify-between gap-3">Durée d'une période (s)<input class="field !w-20 text-center" type="number" data-n="duration" min="60" max="600" step="30"></label>
-      <label class="flex items-center justify-between gap-3">Pause entre périodes (s)<input class="field !w-20 text-center" type="number" data-n="pause" min="10" max="120" step="5"></label>
-      <label class="flex items-center justify-between gap-3">Écart de supériorité<input class="field !w-20 text-center" type="number" data-n="threshold" min="5" max="15"></label>
-      <div class="flex items-center justify-between">Annonce vocale<button class="sw" role="switch" data-k="tts" aria-label="Annonce vocale"></button></div>
-      <div class="flex items-center justify-between">Sons<button class="sw" role="switch" data-k="sound" aria-label="Sons"></button></div>
-    </div>
-    <div class="flex flex-col gap-2.5">
-      <h3 class="label border-b border-line pb-1.5">Vidéo et IA</h3>
-      <div class="flex items-center justify-between">Alerte hors tapis<button class="sw" role="switch" data-k="zone" aria-label="Alerte hors tapis"></button></div>
-      <label class="flex items-center justify-between gap-3">Taille du cercle<input type="range" class="flex-1 accent-accent" id="cfg-mats" min="40" max="92"></label>
-    </div>
-    <div class="flex flex-col gap-2.5">
-      <h3 class="label border-b border-line pb-1.5">Apparence</h3>
-      <div class="flex items-center justify-between">Couleur d'accent
-        <div id="swatches" class="flex gap-1.5" role="group" aria-label="Couleur d'accent"></div>
-      </div>
-    </div>
-    <div class="flex flex-col gap-2.5">
-      <h3 class="label border-b border-line pb-1.5">Session</h3>
-      <div class="flex items-center justify-between">Lien des caméras<button id="btn-copy" class="btn btn-ghost !min-h-9 !px-3 text-xs">Copier</button></div>
-      <div class="flex items-center justify-between">Journal du match<button id="btn-csv" class="btn btn-ghost !min-h-9 !px-3 text-xs">Exporter en CSV</button></div>
-      <div class="flex items-center justify-between text-red">Fermer la session<button id="btn-end" class="btn !min-h-9 border border-red/30 !px-3 text-xs text-red hover:bg-red/15">Terminer</button></div>
-    </div>
-    <p class="text-xs leading-7 text-dim">
-      <kbd class="rounded bg-white/10 px-1.5">Espace</kbd> démarrer ou pause ·
-      <kbd class="rounded bg-white/10 px-1.5">,</kbd> +1 rouge ·
-      <kbd class="rounded bg-white/10 px-1.5">.</kbd> +1 bleu ·
-      <kbd class="rounded bg-white/10 px-1.5">S</kbd> paramètres
-    </p>
-  </div>
-</aside>
-
-<!-- Confirmation du tombé -->
-<dialog id="pin-modal" class="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-lg border border-line bg-raised p-6 text-ink shadow-pop backdrop:bg-black/70">
-  <form method="dialog" class="flex flex-col gap-4">
-    <h2 id="pin-title" class="flex items-center gap-2 text-[17px] font-extrabold"><svg class="i i-lg text-amber" aria-hidden="true"><use href="icons.svg#i-trophy"/></svg><span></span></h2>
-    <p id="pin-desc" class="text-sm text-mute"></p>
-    <div class="flex gap-2">
-      <button value="cancel" class="btn btn-soft flex-1">Annuler</button>
-      <button value="ok" id="pin-ok" class="btn flex-1 bg-red text-white hover:brightness-110">Confirmer</button>
-    </div>
-  </form>
-</dialog>
-
-<div id="toasts" class="pointer-events-none fixed right-4 top-16 z-[60] flex flex-col gap-1.5" aria-live="polite"></div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="firebase-init.js"></script>
-<script src="bubble-nav.js"></script>
-<script src="app.js"></script>
 </body>
 </html>

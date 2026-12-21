@@ -18,10 +18,9 @@ jobs:
         with:
           node-version: 22
       - run: npm i && npm run build
-      - run: mkdir _site && cp index.html phone.html app.js phone.js firebase-init.js bubble-nav.js bubble-nav.css icons.svg tailwind.css _site/
+      - run: mkdir _site && cp index.html phone.html admin.html app.js phone.js admin.js wrp-core.js firebase-init.js bubble-nav.js bubble-nav.css icons.svg tailwind.css _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
       - id: d
         uses: actions/deploy-pages@v4
- 
